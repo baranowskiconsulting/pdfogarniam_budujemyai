@@ -13,3 +13,5 @@ testy/wyniki/surowe/
 *.gguf
 *.litertlm
 *.bin
+app/public/proby/
+testy/wyniki/log-*.txt

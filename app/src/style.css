@@ -1,0 +1,87 @@
+:root {
+  --tlo: #eceae4;
+  --karta: #ffffff;
+  --tekst: #1d1d1f;
+  --tekst-2: #5b5b60;
+  --linia: rgb(0 0 0 / 0.16);
+  --akcent: #e8590c;
+  --akcent-tlo: #fff1e8;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--tekst);
+  background: var(--tlo);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tlo: #121214;
+    --karta: #1d1d21;
+    --tekst: #ececf0;
+    --tekst-2: #a3a3ab;
+    --linia: rgb(255 255 255 / 0.14);
+    --akcent-tlo: #3a2214;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+
+.aplikacja {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.pasek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--karta);
+  border-bottom: 1px solid var(--linia);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+.marka { font-size: 18px; letter-spacing: -0.01em; }
+.marka strong { color: var(--akcent); }
+
+.plik {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tekst-2);
+  font-size: 14px;
+}
+
+.przyciski { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.przycisk {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--tekst);
+  background: var(--karta);
+  border: 1px solid var(--linia);
+  border-radius: 9px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.przycisk:hover:not(:disabled) { background: var(--akcent-tlo); border-color: var(--akcent); }
+.przycisk:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.przycisk:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.przegladarka { flex: 1; min-height: 0; }
+
+.stopka {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--tekst-2);
+  background: var(--karta);
+  border-top: 1px solid var(--linia);
+}
+
+@media (max-width: 640px) {
+  .plik { display: none; }
+  .przycisk { padding: 8px 10px; font-size: 13px; }
+}
