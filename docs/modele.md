@@ -24,7 +24,7 @@ Wyniki: pierwszy pomiar 2026-12-07, zestaw v0 (100 poleceń), RTX 5060 Ti; w naw
 
 | Model | Rozmiar | Telefon |
 |---|---|---|
-| Gemma 4 E2B | 2,6 GB | 6–8 GB RAM |
+| Gemma 4 E2B | 2,6 GB | 6–8 GB RAM; na komputerze (Ollama, ten sam model w Q4) 76% (67–83%) ze schematem, 0% bez schematu |
 | Gemma 4 E4B | 3,7 GB | 8 GB RAM i więcej |
 
 ## iPhone (Safari)
@@ -47,3 +47,11 @@ Safari zamyka strony powyżej ok. 1,5–3 GB pamięci. Zmieści się najwyżej m
 3. Wynik podajemy z 95% przedziałem Wilsona (np. 92% ± 3 pkt) i datą pomiaru.
 4. Każdy model mierzymy **na każdym urządzeniu osobno** (Gemma w LiteRT na telefonie ≠ Gemma w Ollamie na PC), z temperaturą 0.
 5. Pomiar powtarzamy po każdej zmianie modelu albo silnika.
+
+## Telefon: jak działa (etap 0, 2026-12-07)
+
+- Silnik: LiteRT-LM 0.20.1 (`com.google.ai.edge.litertlm:litertlm-android`, Apache-2.0), wtyczka `ModelPlugin.kt`.
+- Pliki modeli: `litert-community/gemma-4-E2B-it-litert-lm` (`gemma-4-E2B-it.litertlm`, 2 588 147 712 B) i `gemma-4-E4B-it-litert-lm` (3 659 530 240 B), bez logowania, Apache-2.0. Pobieranie z wznawianiem do prywatnego folderu aplikacji.
+- Odpowiedź wymuszona schematem (`ResponseFormat.json`, wymaga `enableResponseFormat = true`). Bez schematu Gemma E2B nie trzyma formatu (pomiar na PC: 0%).
+- Najpierw karta graficzna, przy błędzie procesor. Zgłoszenia: na Adreno 750 (S24 Ultra) GPU pada po ok. 40 rozmowach; E4B na Adreno 750 myli cyfry. Europejski S24 ma Exynos 2400 (Xclipse 940) — brak zgłoszeń, do sprawdzenia.
+- Wyniki z telefonu ocenia ten sam skrypt: `python testy/pomiar.py --model <nazwa> --odpowiedzi pomiar.jsonl --tryb s24-gpu`.

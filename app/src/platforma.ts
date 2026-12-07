@@ -39,10 +39,20 @@ export async function wybierzPdf(poleWyboru: HTMLInputElement): Promise<OtwartyP
 
 /** Zapisuje bajty: w oknie aplikacji przez okno „Zapisz jako”, w przeglądarce jako pobranie.
  *  Zwraca nazwę zapisanego pliku albo null, gdy użytkownik zrezygnował. */
-export async function zapiszPdf(bajty: Uint8Array, proponowanaNazwa: string, katalog?: string): Promise<string | null> {
+export function zapiszPdf(bajty: Uint8Array, proponowanaNazwa: string, katalog?: string): Promise<string | null> {
+  return zapiszPlik(bajty, proponowanaNazwa, { name: 'PDF', extensions: ['pdf'] }, 'application/pdf', katalog);
+}
+
+export async function zapiszPlik(
+  bajty: Uint8Array,
+  proponowanaNazwa: string,
+  filtr: { name: string; extensions: string[] },
+  mime: string,
+  katalog?: string,
+): Promise<string | null> {
   if (wTauri) {
     const domyslna = katalog ? `${katalog}\\${proponowanaNazwa}` : proponowanaNazwa;
-    const sciezka = await save({ defaultPath: domyslna, filters: FILTR_PDF });
+    const sciezka = await save({ defaultPath: domyslna, filters: [filtr] });
     if (!sciezka) return null;
     await writeFile(sciezka, bajty);
     if (sciezka.startsWith('content://')) {
@@ -50,7 +60,7 @@ export async function zapiszPdf(bajty: Uint8Array, proponowanaNazwa: string, kat
     }
     return nazwaZeSciezki(sciezka);
   }
-  const blob = new Blob([bajty as BlobPart], { type: 'application/pdf' });
+  const blob = new Blob([bajty as BlobPart], { type: mime });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = proponowanaNazwa;

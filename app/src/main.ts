@@ -1,6 +1,7 @@
 import '@embedpdf/viewer';
 import './style.css';
 import { teksty } from './teksty';
+import { uruchomPanelAi } from './ai';
 import { wybierzPdf, zapiszPdf, katalogZeSciezki, sluchajPlikowZSystemu, type OtwartyPlik } from './platforma';
 
 /** Rodzaje adnotacji, które traktujemy jako „komentarze” (usuwane przy „Zapisz bez komentarzy”).
@@ -44,6 +45,13 @@ let viewer: Viewer | undefined;
 let nazwaWybranego: string | null = null; // nazwa pliku z naszego okna wyboru (bajty nie niosą nazwy)
 
 el.config = { locale: 'pl', theme: { accent: '#e8590c' } };
+
+uruchomPanelAi(() => {
+  // liczba stron otwartego dokumentu (dla modelu: „ostatnia strona”, strony spoza dokumentu)
+  const id = viewer?.documents.getActiveId();
+  const dok = id ? (viewer?.documents as unknown as { get(id: string): { document?: { pageCount?: number }; pageCount?: number } | null }).get(id) : null;
+  return dok?.document?.pageCount ?? dok?.pageCount ?? 1;
+});
 
 el.addEventListener('epdf:ready', (e) => {
   viewer = (e as CustomEvent<{ viewer: Viewer }>).detail?.viewer ?? el.viewer;

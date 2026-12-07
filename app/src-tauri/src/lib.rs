@@ -16,21 +16,44 @@ struct PlikZSystemu {
   sciezka: Option<String>,
 }
 
-/// Wtyczka Kotlin w projekcie Androida (`PlikiPlugin.kt`).
+/// Wtyczki Kotlin w projekcie Androida (`PlikiPlugin.kt`, `ModelPlugin.kt`, `MowaPlugin.kt`).
 #[cfg(target_os = "android")]
 struct Android(tauri::plugin::PluginHandle<tauri::Wry>);
+#[cfg(target_os = "android")]
+struct AndroidModel(tauri::plugin::PluginHandle<tauri::Wry>);
+#[cfg(target_os = "android")]
+struct AndroidMowa(tauri::plugin::PluginHandle<tauri::Wry>);
 
-fn wtyczka_pliki() -> tauri::plugin::TauriPlugin<tauri::Wry> {
-  tauri::plugin::Builder::new("pliki")
-    .setup(|_app, _api| {
-      #[cfg(target_os = "android")]
-      {
-        let uchwyt = _api.register_android_plugin("pl.pdfogarniam.app", "PlikiPlugin")?;
-        _app.manage(Android(uchwyt));
-      }
-      Ok(())
-    })
-    .build()
+/// Każda klasa Kotlin musi mieć własną wtyczkę Rust: uchwyt kieruje polecenia do klasy
+/// zarejestrowanej pod nazwą wtyczki, więc druga rejestracja pod tą samą nazwą nadpisałaby pierwszą.
+fn wtyczki_androida(b: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+  b.plugin(
+    tauri::plugin::Builder::<tauri::Wry>::new("pliki")
+      .setup(|_app, _api| {
+        #[cfg(target_os = "android")]
+        _app.manage(Android(_api.register_android_plugin("pl.pdfogarniam.app", "PlikiPlugin")?));
+        Ok(())
+      })
+      .build(),
+  )
+  .plugin(
+    tauri::plugin::Builder::<tauri::Wry>::new("model")
+      .setup(|_app, _api| {
+        #[cfg(target_os = "android")]
+        _app.manage(AndroidModel(_api.register_android_plugin("pl.pdfogarniam.app", "ModelPlugin")?));
+        Ok(())
+      })
+      .build(),
+  )
+  .plugin(
+    tauri::plugin::Builder::<tauri::Wry>::new("mowa")
+      .setup(|_app, _api| {
+        #[cfg(target_os = "android")]
+        _app.manage(AndroidMowa(_api.register_android_plugin("pl.pdfogarniam.app", "MowaPlugin")?));
+        Ok(())
+      })
+      .build(),
+  )
 }
 
 /// Prawdziwa nazwa pliku z adresu `content://` (Android). Na innych systemach brak.
@@ -130,6 +153,41 @@ fn wczytaj_oczekujacy(app: AppHandle) -> Result<tauri::ipc::Response, String> {
   Ok(tauri::ipc::Response::new(bajty))
 }
 
+/// Wtyczki natywne Androida: lokalny model (`ModelPlugin.kt`, LiteRT-LM) i mowa offline
+/// (`MowaPlugin.kt`). Tylko polecenia z listy. Na komputerze model działa przez Ollamę (etap 4).
+#[tauri::command]
+async fn natywne(
+  _app: AppHandle,
+  wtyczka: String,
+  polecenie: String,
+  argumenty: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+  let dozwolone: &[&str] = match wtyczka.as_str() {
+    "model" => &["stan", "pobierz", "anuluj", "usun", "zaladuj", "zapytaj"],
+    "mowa" => &["stan", "pobierzJezyk", "sluchaj", "zatrzymaj"],
+    _ => &[],
+  };
+  if !dozwolone.contains(&polecenie.as_str()) {
+    return Err("nieznane polecenie".into());
+  }
+  #[cfg(target_os = "android")]
+  {
+    let uchwyt = if wtyczka == "model" {
+      &_app.try_state::<AndroidModel>().ok_or("brak wtyczki")?.inner().0
+    } else {
+      &_app.try_state::<AndroidMowa>().ok_or("brak wtyczki")?.inner().0
+    };
+    return uchwyt
+      .run_mobile_plugin::<serde_json::Value>(&polecenie, argumenty)
+      .map_err(|e| e.to_string());
+  }
+  #[allow(unreachable_code)]
+  {
+    let _ = argumenty;
+    Err("lokalne AI w aplikacji jest na razie tylko na Androidzie".into())
+  }
+}
+
 fn dodaj_i_powiadom(app: &AppHandle, pliki: Vec<FilePath>) {
   if pliki.is_empty() {
     return;
@@ -150,12 +208,11 @@ fn pliki_z_argumentow() -> Vec<FilePath> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  tauri::Builder::default()
+  wtyczki_androida(tauri::Builder::default())
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
-    .plugin(wtyczka_pliki())
     .manage(OczekujacePliki::default())
-    .invoke_handler(tauri::generate_handler![oczekujace_pliki, wczytaj_oczekujacy, nazwa_pliku])
+    .invoke_handler(tauri::generate_handler![oczekujace_pliki, wczytaj_oczekujacy, nazwa_pliku, natywne])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

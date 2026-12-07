@@ -85,3 +85,39 @@ html, body { margin: 0; height: 100%; }
   .plik { display: none; }
   .przycisk { padding: 8px 10px; font-size: 13px; }
 }
+
+.przycisk.maly { padding: 4px 9px; }
+
+.ai {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 55dvh;
+  overflow: auto;
+  padding: 10px 12px;
+  background: var(--karta);
+  border-bottom: 1px solid var(--linia);
+  font-size: 14px;
+}
+.ai[hidden] { display: none; }
+.ai-naglowek { display: flex; justify-content: space-between; align-items: center; }
+.ai-info { margin: 0; color: var(--tekst-2); font-size: 13px; }
+.ai-wiersz { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ai select, .ai textarea {
+  font: inherit;
+  color: var(--tekst);
+  background: var(--tlo);
+  border: 1px solid var(--linia);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.ai textarea { width: 100%; resize: vertical; }
+.ai-stan { color: var(--tekst-2); }
+.ai-wynik {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  max-height: 30dvh;
+  overflow: auto;
+}
