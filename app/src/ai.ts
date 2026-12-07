@@ -3,7 +3,7 @@
  * pomiar na zestawie 100 poleceń. Operacji jeszcze NIE wykonujemy na dokumencie (etap 4/6).
  */
 import { invoke } from '@tauri-apps/api/core';
-import schemat from '../../schemat/operacje.v0.json';
+import schemat from '../../schemat/operacje.v1.json';
 import promptSystemowy from '../../schemat/prompt-systemowy.v0.txt?raw';
 import zestawJsonl from '../../testy/polecenia/zestaw-v0.jsonl?raw';
 import { zapiszPlik } from './platforma';

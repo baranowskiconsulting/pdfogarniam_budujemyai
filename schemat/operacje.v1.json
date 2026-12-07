@@ -1,0 +1,391 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://pdfogarniam.pl/schemat/operacje.v1.json",
+ "title": "Lista operacji pdfogarniam (wersja 1: ścisła)",
+ "description": "Wspólny format zmian dla przycisków, lokalnego AI i Claude (MCP). Numery stron zawsze według ORYGINALNEGO dokumentu, liczone od 1; wykonawca sam przelicza przesunięcia. Kąt obrotu zgodnie z ruchem wskazówek zegara. Wersja 1: każda operacja ma tylko swoje pola, wszystkie wymagane.",
+ "type": "object",
+ "properties": {
+  "operacje": {
+   "type": "array",
+   "items": {
+    "anyOf": [
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "usun_strony"
+       },
+       "strony": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "minItems": 1
+       }
+      },
+      "required": [
+       "typ",
+       "strony"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "obroc_strony"
+       },
+       "strony": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "minItems": 1
+       },
+       "kat": {
+        "type": "integer",
+        "enum": [
+         90,
+         180,
+         270
+        ]
+       }
+      },
+      "required": [
+       "typ",
+       "strony",
+       "kat"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "przenies_strony"
+       },
+       "strony": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "minItems": 1
+       },
+       "przed_strona": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "required": [
+       "typ",
+       "strony",
+       "przed_strona"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "wyodrebnij_strony"
+       },
+       "strony": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "minItems": 1
+       }
+      },
+      "required": [
+       "typ",
+       "strony"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "scal_z_plikiem"
+       },
+       "plik": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "typ",
+       "plik"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "dodaj_komentarz"
+       },
+       "strona": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "tekst": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "typ",
+       "strona",
+       "tekst"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "zakresl"
+       },
+       "fraza": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "typ",
+       "fraza"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "dodaj_tekst"
+       },
+       "strona": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "tekst": {
+        "type": "string"
+       },
+       "pozycja": {
+        "type": "string",
+        "enum": [
+         "gora",
+         "dol"
+        ]
+       }
+      },
+      "required": [
+       "typ",
+       "strona",
+       "tekst",
+       "pozycja"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "dodaj_podpis"
+       },
+       "strona": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "required": [
+       "typ",
+       "strona"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "zaczernij_wzorzec"
+       },
+       "wzorzec": {
+        "type": "string",
+        "enum": [
+         "PESEL",
+         "NIP",
+         "telefon",
+         "email",
+         "IBAN"
+        ]
+       }
+      },
+      "required": [
+       "typ",
+       "wzorzec"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "zaczernij_fraze"
+       },
+       "fraza": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "typ",
+       "fraza"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "zamien_tekst"
+       },
+       "fraza": {
+        "type": "string"
+       },
+       "nowy_tekst": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "typ",
+       "fraza",
+       "nowy_tekst"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "rozpoznaj_tekst"
+       }
+      },
+      "required": [
+       "typ"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "usun_komentarze"
+       }
+      },
+      "required": [
+       "typ"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "zapisz"
+       },
+       "bez_komentarzy": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "typ",
+       "bez_komentarzy"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "typ": {
+        "const": "dopytaj"
+       },
+       "pytanie": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "typ",
+       "pytanie"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   }
+  }
+ },
+ "required": [
+  "operacje"
+ ],
+ "additionalProperties": false,
+ "x-pola": {
+  "usun_strony": [
+   "strony"
+  ],
+  "obroc_strony": [
+   "strony",
+   "kat"
+  ],
+  "przenies_strony": [
+   "strony",
+   "przed_strona"
+  ],
+  "wyodrebnij_strony": [
+   "strony"
+  ],
+  "scal_z_plikiem": [
+   "plik"
+  ],
+  "dodaj_komentarz": [
+   "strona",
+   "tekst"
+  ],
+  "zakresl": [
+   "fraza"
+  ],
+  "dodaj_tekst": [
+   "strona",
+   "tekst",
+   "pozycja"
+  ],
+  "dodaj_podpis": [
+   "strona"
+  ],
+  "zaczernij_wzorzec": [
+   "wzorzec"
+  ],
+  "zaczernij_fraze": [
+   "fraza"
+  ],
+  "zamien_tekst": [
+   "fraza",
+   "nowy_tekst"
+  ],
+  "rozpoznaj_tekst": [],
+  "usun_komentarze": [],
+  "zapisz": [
+   "bez_komentarzy"
+  ],
+  "dopytaj": [
+   "pytanie"
+  ]
+ },
+ "x-niszczace": [
+  "usun_strony",
+  "zaczernij_wzorzec",
+  "zaczernij_fraze",
+  "zamien_tekst",
+  "usun_komentarze"
+ ]
+}

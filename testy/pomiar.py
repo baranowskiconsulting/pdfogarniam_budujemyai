@@ -20,7 +20,10 @@ from pathlib import Path
 
 KATALOG = Path(__file__).resolve().parent
 REPO = KATALOG.parent
-SCHEMAT = json.loads((REPO / "schemat" / "operacje.v0.json").read_text(encoding="utf-8"))
+import os
+# v0: luźny (do 2026-12-08); v1: ścisły (anyOf, wymagane pola); v1-plaski: bez dodatkowych pól, szybki w Ollamie
+WERSJA_SCHEMATU = os.environ.get("SCHEMAT", "v1")
+SCHEMAT = json.loads((REPO / "schemat" / f"operacje.{WERSJA_SCHEMATU}.json").read_text(encoding="utf-8"))
 POLA = SCHEMAT["x-pola"]
 NISZCZACE = set(SCHEMAT["x-niszczace"])
 FORMAT = {k: v for k, v in SCHEMAT.items() if not k.startswith("x-") and not k.startswith("$")
@@ -225,7 +228,7 @@ def main() -> int:
         kk[1] += 1
     podsum = {
         "model": a.model, "tryb": a.tryb or (("cpu" if a.cpu else "gpu") + ("-bez-schematu" if a.bez_schematu else "")), "data": dt.date.today().isoformat(),
-        "zestaw": Path(a.zestaw).name, "n": n,
+        "zestaw": Path(a.zestaw).name, "schemat": WERSJA_SCHEMATU, "n": n,
         "poprawne": ok, "poprawne_proc": round(100 * ok / n, 1),
         "przedzial95": [round(100 * lo, 1), round(100 * hi, 1)],
         "json_ok": licz("json_ok"), "typy_ok": licz("typy_ok"),

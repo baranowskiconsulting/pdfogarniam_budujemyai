@@ -1,0 +1,8 @@
+{"id":"s01","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n    [3]}]}","sekundy":5.1432396}
+{"id":"s02","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [3]}]}","sekundy":4.8328}
+{"id":"s03","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [4, 6]}]}","sekundy":4.6018891}
+{"id":"s04","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n    [1, 2, 3, 4, 5, 6, 7, 8, 9]}]}","sekundy":8.5606391}
+{"id":"s05","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [1, 8]}]}","sekundy":6.1953969}
+{"id":"s06","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [2, 5, 9]}]}","sekundy":5.4389265}
+{"id":"s07","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [1], \"kat\": 90}]}","sekundy":6.2139928}
+{"id":"s08","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [2], \"kat\": 270}]}","sekundy":5.4182532}

@@ -1,0 +1,162 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://pdfogarniam.pl/schemat/operacje.v1-plaski.json",
+ "title": "Lista operacji pdfogarniam (wersja 1, płaska: bez dodatkowych pól)",
+ "description": "Wspólny format zmian dla przycisków, lokalnego AI i Claude (MCP). Numery stron zawsze według ORYGINALNEGO dokumentu, liczone od 1; wykonawca sam przelicza przesunięcia. Kąt obrotu zgodnie z ruchem wskazówek zegara.",
+ "type": "object",
+ "properties": {
+  "operacje": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "typ": {
+      "type": "string",
+      "enum": [
+       "usun_strony",
+       "obroc_strony",
+       "przenies_strony",
+       "wyodrebnij_strony",
+       "scal_z_plikiem",
+       "dodaj_komentarz",
+       "zakresl",
+       "dodaj_tekst",
+       "dodaj_podpis",
+       "zaczernij_wzorzec",
+       "zaczernij_fraze",
+       "zamien_tekst",
+       "rozpoznaj_tekst",
+       "usun_komentarze",
+       "zapisz",
+       "dopytaj"
+      ]
+     },
+     "strony": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "minItems": 1
+     },
+     "kat": {
+      "type": "integer",
+      "enum": [
+       90,
+       180,
+       270
+      ]
+     },
+     "przed_strona": {
+      "type": "integer"
+     },
+     "strona": {
+      "type": "integer"
+     },
+     "tekst": {
+      "type": "string"
+     },
+     "fraza": {
+      "type": "string"
+     },
+     "nowy_tekst": {
+      "type": "string"
+     },
+     "wzorzec": {
+      "type": "string",
+      "enum": [
+       "PESEL",
+       "NIP",
+       "telefon",
+       "email",
+       "IBAN"
+      ]
+     },
+     "pozycja": {
+      "type": "string",
+      "enum": [
+       "gora",
+       "dol"
+      ]
+     },
+     "plik": {
+      "type": "string"
+     },
+     "bez_komentarzy": {
+      "type": "boolean"
+     },
+     "pytanie": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "typ"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "operacje"
+ ],
+ "x-niszczace": [
+  "usun_strony",
+  "zaczernij_wzorzec",
+  "zaczernij_fraze",
+  "zamien_tekst",
+  "usun_komentarze"
+ ],
+ "x-pola": {
+  "usun_strony": [
+   "strony"
+  ],
+  "obroc_strony": [
+   "strony",
+   "kat"
+  ],
+  "przenies_strony": [
+   "strony",
+   "przed_strona"
+  ],
+  "wyodrebnij_strony": [
+   "strony"
+  ],
+  "scal_z_plikiem": [
+   "plik"
+  ],
+  "dodaj_komentarz": [
+   "strona",
+   "tekst"
+  ],
+  "zakresl": [
+   "fraza"
+  ],
+  "dodaj_tekst": [
+   "strona",
+   "tekst",
+   "pozycja"
+  ],
+  "dodaj_podpis": [
+   "strona"
+  ],
+  "zaczernij_wzorzec": [
+   "wzorzec"
+  ],
+  "zaczernij_fraze": [
+   "fraza"
+  ],
+  "zamien_tekst": [
+   "fraza",
+   "nowy_tekst"
+  ],
+  "rozpoznaj_tekst": [],
+  "usun_komentarze": [],
+  "zapisz": [
+   "bez_komentarzy"
+  ],
+  "dopytaj": [
+   "pytanie"
+  ]
+ },
+ "additionalProperties": false
+}
