@@ -1,7 +1,7 @@
 import '@embedpdf/viewer';
 import './style.css';
 import { teksty } from './teksty';
-import { wybierzPdf, zapiszPdf, katalogZeSciezki } from './platforma';
+import { wybierzPdf, zapiszPdf, katalogZeSciezki, sluchajPlikowZSystemu, type OtwartyPlik } from './platforma';
 
 /** Rodzaje adnotacji, które traktujemy jako „komentarze” (usuwane przy „Zapisz bez komentarzy”).
  *  Tekst dopisany na stronie (free-text), podpisy (stamp, ink) i pola formularzy zostają. */
@@ -25,7 +25,7 @@ interface Viewer {
     getActiveId(): string | null;
     download(id: string): Promise<ArrayBuffer | Uint8Array>;
     onOpened(fn: (e: { documentId: string }) => void): () => void;
-    open(wejscie: { kind: 'bytes'; bytes: Uint8Array; name?: string }): Promise<unknown>;
+    open(wejscie: { kind: 'bytes'; bytes: Uint8Array }): Promise<unknown>;
   };
 }
 type ElementPrzegladarki = HTMLElement & { config: Record<string, unknown>; src: unknown; viewer?: Viewer };
@@ -47,6 +47,11 @@ el.config = { locale: 'pl', theme: { accent: '#e8590c' } };
 
 el.addEventListener('epdf:ready', (e) => {
   viewer = (e as CustomEvent<{ viewer: Viewer }>).detail?.viewer ?? el.viewer;
+  // pliki od systemu dopiero gdy przeglądarka PDF jest gotowa
+  sluchajPlikowZSystemu((p) => otworzPlik(p)).catch((err) => {
+    console.error(err);
+    ustawStatus(teksty.bladOtwarcia);
+  });
   // do testów w przeglądarce
   (window as unknown as { pdfogarniam: unknown }).pdfogarniam = { viewer, kopiaBezKomentarzy };
   viewer?.documents.onOpened(({ documentId }) => {
@@ -71,16 +76,19 @@ el.addEventListener('epdf:ready', (e) => {
   });
 });
 
+async function otworzPlik(plik: OtwartyPlik): Promise<void> {
+  nazwa = plik.nazwa;
+  nazwaWybranego = plik.nazwa;
+  katalog = katalogZeSciezki(plik.sciezka);
+  nazwaPliku.textContent = plik.nazwa;
+  if (viewer) await viewer.documents.open({ kind: 'bytes', bytes: plik.bajty });
+  else el.src = plik.bajty;
+}
+
 btnOtworz.addEventListener('click', async () => {
   try {
     const plik = await wybierzPdf(wybor);
-    if (!plik) return;
-    nazwa = plik.nazwa;
-    nazwaWybranego = plik.nazwa;
-    katalog = katalogZeSciezki(plik.sciezka);
-    nazwaPliku.textContent = plik.nazwa;
-    if (viewer) await viewer.documents.open({ kind: 'bytes', bytes: plik.bajty, name: plik.nazwa });
-    else el.src = plik.bajty;
+    if (plik) await otworzPlik(plik);
   } catch (err) {
     console.error(err);
     ustawStatus(teksty.bladOtwarcia);

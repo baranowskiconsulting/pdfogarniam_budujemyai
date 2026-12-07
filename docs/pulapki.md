@@ -12,3 +12,5 @@ Rzeczy, które zaskoczyły nas przy budowie. Każda z datą i sposobem ominięci
 - **2026-12-07 — EmbedPDF: nowe adnotacje drukują się domyślnie** (`print: true`). Narzędzia komentarzy muszą tworzyć je z `print: false`.
 - **2026-12-07 — Bielik w Ollamie a schemat JSON.** Każdy `format` (także `"json"`) kończy się błędem „Failed to initialize samplers”. Pomiar z `--bez-schematu` i warstwą porządkującą.
 - **2026-12-07 — Ollama trzyma model w trybie z ostatniego wywołania.** Po zapytaniu z `num_gpu: 0` kolejne zapytania bez tej opcji dalej szły na procesorze. Przed zmianą trybu: `ollama stop <model>`.
+- **2026-12-07 — Gradle w powłoce Claude (kontener MSIX): „Could not connect to the Gradle daemon … Unable to establish loopback connection”.** Java łączy procesy przez gniazda w folderze tymczasowym, a `%TEMP%` jest przekierowany do kontenera. Budować z `TMP`/`TEMP` = `C:\dev\_tmp\pdfogarniam` i `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:/dev/_tmp/pdfogarniam -Djava.io.tmpdir=C:/dev/_tmp/pdfogarniam`.
+- **2026-12-07 — Android: Gradle woła `npm run tauri`.** W `app/package.json` musi być skrypt `"tauri": "tauri"`.

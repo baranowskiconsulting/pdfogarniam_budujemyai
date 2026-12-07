@@ -31,6 +31,17 @@ W powłoce Claude dodaj `$HOME/.cargo/bin` do `PATH` (zmienne z `setx` widać do
 
 Test okna bez klikania: uruchom exe z `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` i wykonuj JS w stronie przez protokół DevTools (`http://127.0.0.1:9333/json`). Tylko na komputerze deweloperskim.
 
-## Android, macOS, iPhone
+## Android (APK próbny)
 
-Opis w kolejnych etapach (6 i 7).
+```
+# Git Bash, z folderu app (w powłoce Claude także TMP/TEMP i JAVA_TOOL_OPTIONS z docs/pulapki.md)
+export ANDROID_HOME=C:/Android/Sdk NDK_HOME=C:/Android/Sdk/ndk/30.0.16248370 JAVA_HOME="C:/Program Files/Microsoft/jdk-17.0.21.103-hotspot"
+npx tauri android build --debug --apk --target aarch64
+# wynik: src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+```
+
+Telefon: plik przez Tailscale (`python -m http.server <port> --bind <adres Tailscale komputera>`), instalacja z przeglądarki telefonu.
+
+## macOS, iPhone
+
+Opis w etapie 7.

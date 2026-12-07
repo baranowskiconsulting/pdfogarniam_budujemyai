@@ -45,6 +45,17 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
-    }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "pdf"
+        ],
+        "mimeType": "application/pdf",
+        "name": "Dokument PDF",
+        "role": "Editor",
+        "description": "Dokument PDF"
+      }
+    ]
   }
 }

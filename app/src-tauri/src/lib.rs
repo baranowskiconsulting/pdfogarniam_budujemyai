@@ -1,8 +1,111 @@
+use std::sync::Mutex;
+
+use tauri::{AppHandle, Emitter, Manager};
+use tauri_plugin_fs::{FilePath, FsExt};
+
+/// Pliki przekazane aplikacji przez system („Otwórz za pomocą”, dwuklik, „Udostępnij”),
+/// których interfejs jeszcze nie wczytał. Interfejs może przeczytać TYLKO pliki z tej listy:
+/// nie poszerzamy uprawnień okna do całego dysku.
+#[derive(Default)]
+struct OczekujacePliki(Mutex<Vec<FilePath>>);
+
+#[derive(serde::Serialize, Clone)]
+struct PlikZSystemu {
+  nazwa: String,
+  /// zwykła ścieżka (komputer) — do zapisu obok oryginału; na Androidzie brak
+  sciezka: Option<String>,
+}
+
+fn opis(p: &FilePath) -> PlikZSystemu {
+  match p {
+    FilePath::Path(sc) => PlikZSystemu {
+      nazwa: sc
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "dokument.pdf".into()),
+      sciezka: Some(sc.to_string_lossy().into_owned()),
+    },
+    FilePath::Url(u) => {
+      let nazwa = u
+        .path_segments()
+        .and_then(|mut s| s.next_back())
+        .map(odkoduj_procenty)
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "dokument.pdf".into());
+      let sciezka = if u.scheme() == "file" {
+        u.to_file_path().ok().map(|p| p.to_string_lossy().into_owned())
+      } else {
+        None
+      };
+      PlikZSystemu { nazwa, sciezka }
+    }
+  }
+}
+
+fn odkoduj_procenty(s: &str) -> String {
+  let b = s.as_bytes();
+  let mut wy = Vec::with_capacity(b.len());
+  let mut i = 0;
+  while i < b.len() {
+    if b[i] == b'%' && i + 2 < b.len() {
+      if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+        wy.push(v);
+        i += 3;
+        continue;
+      }
+    }
+    wy.push(b[i]);
+    i += 1;
+  }
+  String::from_utf8_lossy(&wy).into_owned()
+}
+
+/// Lista plików czekających na wczytanie (bez treści).
+#[tauri::command]
+fn oczekujace_pliki(app: AppHandle) -> Vec<PlikZSystemu> {
+  app.state::<OczekujacePliki>().0.lock().unwrap().iter().map(opis).collect()
+}
+
+/// Zwraca treść pierwszego czekającego pliku i zdejmuje go z listy.
+#[tauri::command]
+fn wczytaj_oczekujacy(app: AppHandle) -> Result<tauri::ipc::Response, String> {
+  let plik = {
+    let stan = app.state::<OczekujacePliki>();
+    let mut lista = stan.0.lock().unwrap();
+    if lista.is_empty() {
+      return Err("brak plików".into());
+    }
+    lista.remove(0)
+  };
+  let bajty = app.fs().read(plik).map_err(|e| e.to_string())?;
+  Ok(tauri::ipc::Response::new(bajty))
+}
+
+fn dodaj_i_powiadom(app: &AppHandle, pliki: Vec<FilePath>) {
+  if pliki.is_empty() {
+    return;
+  }
+  app.state::<OczekujacePliki>().0.lock().unwrap().extend(pliki);
+  let _ = app.emit("pliki-z-systemu", ());
+}
+
+/// Argumenty wiersza poleceń (Windows: dwuklik na pliku PDF przekazuje jego ścieżkę).
+fn pliki_z_argumentow() -> Vec<FilePath> {
+  std::env::args()
+    .skip(1)
+    .map(std::path::PathBuf::from)
+    .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")) && p.is_file())
+    .map(FilePath::Path)
+    .collect()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
+    .manage(OczekujacePliki::default())
+    .invoke_handler(tauri::generate_handler![oczekujace_pliki, wczytaj_oczekujacy])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -11,8 +114,15 @@ pub fn run() {
             .build(),
         )?;
       }
+      dodaj_i_powiadom(app.handle(), pliki_z_argumentow());
       Ok(())
     })
-    .run(tauri::generate_context!())
-    .expect("error while building tauri application");
+    .build(tauri::generate_context!())
+    .expect("error while building tauri application")
+    .run(|_app, _event| {
+      #[cfg(any(target_os = "macos", target_os = "ios", target_os = "android"))]
+      if let tauri::RunEvent::Opened { urls } = _event {
+        dodaj_i_powiadom(_app, urls.into_iter().map(FilePath::Url).collect());
+      }
+    });
 }
