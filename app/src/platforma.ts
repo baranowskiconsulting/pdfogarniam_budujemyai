@@ -19,7 +19,13 @@ export async function wybierzPdf(poleWyboru: HTMLInputElement): Promise<OtwartyP
   if (wTauri) {
     const sciezka = await open({ multiple: false, directory: false, filters: FILTR_PDF });
     if (!sciezka || Array.isArray(sciezka)) return null;
-    return { nazwa: nazwaZeSciezki(sciezka), bajty: await readFile(sciezka), sciezka };
+    const bajty = await readFile(sciezka);
+    if (sciezka.startsWith('content://')) {
+      // Android: adres bez nazwy pliku i bez folderu; nazwę zna tylko system
+      const nazwa = (await invoke<string | null>('nazwa_pliku', { uri: sciezka })) ?? 'dokument.pdf';
+      return { nazwa, bajty };
+    }
+    return { nazwa: nazwaZeSciezki(sciezka), bajty, sciezka };
   }
   return new Promise((gotowe) => {
     poleWyboru.value = '';
@@ -39,6 +45,9 @@ export async function zapiszPdf(bajty: Uint8Array, proponowanaNazwa: string, kat
     const sciezka = await save({ defaultPath: domyslna, filters: FILTR_PDF });
     if (!sciezka) return null;
     await writeFile(sciezka, bajty);
+    if (sciezka.startsWith('content://')) {
+      return (await invoke<string | null>('nazwa_pliku', { uri: sciezka })) ?? proponowanaNazwa;
+    }
     return nazwaZeSciezki(sciezka);
   }
   const blob = new Blob([bajty as BlobPart], { type: 'application/pdf' });

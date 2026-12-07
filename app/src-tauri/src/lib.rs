@@ -16,7 +16,44 @@ struct PlikZSystemu {
   sciezka: Option<String>,
 }
 
-fn opis(p: &FilePath) -> PlikZSystemu {
+/// Wtyczka Kotlin w projekcie Androida (`PlikiPlugin.kt`).
+#[cfg(target_os = "android")]
+struct Android(tauri::plugin::PluginHandle<tauri::Wry>);
+
+fn wtyczka_pliki() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+  tauri::plugin::Builder::new("pliki")
+    .setup(|_app, _api| {
+      #[cfg(target_os = "android")]
+      {
+        let uchwyt = _api.register_android_plugin("pl.pdfogarniam.app", "PlikiPlugin")?;
+        _app.manage(Android(uchwyt));
+      }
+      Ok(())
+    })
+    .build()
+}
+
+/// Prawdziwa nazwa pliku z adresu `content://` (Android). Na innych systemach brak.
+fn nazwa_od_systemu(_app: &AppHandle, _uri: &str) -> Option<String> {
+  #[cfg(target_os = "android")]
+  {
+    #[derive(serde::Deserialize)]
+    struct Odp {
+      nazwa: Option<String>,
+    }
+    let a = _app.try_state::<Android>()?;
+    return a
+      .0
+      .run_mobile_plugin::<Odp>("nazwaPliku", serde_json::json!({ "uri": _uri }))
+      .ok()?
+      .nazwa
+      .filter(|n| !n.is_empty());
+  }
+  #[allow(unreachable_code)]
+  None
+}
+
+fn opis(app: &AppHandle, p: &FilePath) -> PlikZSystemu {
   match p {
     FilePath::Path(sc) => PlikZSystemu {
       nazwa: sc
@@ -24,6 +61,10 @@ fn opis(p: &FilePath) -> PlikZSystemu {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_else(|| "dokument.pdf".into()),
       sciezka: Some(sc.to_string_lossy().into_owned()),
+    },
+    FilePath::Url(u) if u.scheme() == "content" => PlikZSystemu {
+      nazwa: nazwa_od_systemu(app, u.as_str()).unwrap_or_else(|| "dokument.pdf".into()),
+      sciezka: None,
     },
     FilePath::Url(u) => {
       let nazwa = u
@@ -61,9 +102,17 @@ fn odkoduj_procenty(s: &str) -> String {
 }
 
 /// Lista plików czekających na wczytanie (bez treści).
+/// `async`: na Androidzie pyta system o nazwę, a tego nie wolno robić w wątku głównym.
 #[tauri::command]
-fn oczekujace_pliki(app: AppHandle) -> Vec<PlikZSystemu> {
-  app.state::<OczekujacePliki>().0.lock().unwrap().iter().map(opis).collect()
+async fn oczekujace_pliki(app: AppHandle) -> Vec<PlikZSystemu> {
+  let pliki: Vec<FilePath> = app.state::<OczekujacePliki>().0.lock().unwrap().clone();
+  pliki.iter().map(|p| opis(&app, p)).collect()
+}
+
+/// Nazwa pliku wybranego w oknie „Otwórz” (Android zwraca adres `content://` bez nazwy).
+#[tauri::command]
+async fn nazwa_pliku(app: AppHandle, uri: String) -> Option<String> {
+  nazwa_od_systemu(&app, &uri)
 }
 
 /// Zwraca treść pierwszego czekającego pliku i zdejmuje go z listy.
@@ -104,8 +153,9 @@ pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
+    .plugin(wtyczka_pliki())
     .manage(OczekujacePliki::default())
-    .invoke_handler(tauri::generate_handler![oczekujace_pliki, wczytaj_oczekujacy])
+    .invoke_handler(tauri::generate_handler![oczekujace_pliki, wczytaj_oczekujacy, nazwa_pliku])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

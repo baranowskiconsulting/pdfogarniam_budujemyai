@@ -40,6 +40,8 @@ npx tauri android build --debug --apk --target aarch64
 # wynik: src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
 ```
 
+Emulator (bez telefonu, przyspieszenie WHPX): obraz `system-images;android-35;google_apis;x86_64` (przez `--package_file`), AVD `proba35` w `C:\Androidvd` (`ANDROID_AVD_HOME`). Start: `emulator -avd proba35 -no-window -no-audio -gpu swiftshader_indirect`; APK z `--target x86_64`; zrzuty `adb exec-out screencap -p`; JS w stronie przez `adb forward tcp:9334 localabstract:webview_devtools_remote_<pid>` (wersja debug). W Git Bash ustaw `MSYS_NO_PATHCONV=1`, inaczej `/sdcard/...` zamienia się w ścieżkę Windows. Zapora Windows pyta o dostęp `adb` do sieci: nie jest potrzebny (Anuluj).
+
 Telefon: plik przez Tailscale (`python -m http.server <port> --bind <adres Tailscale komputera>`), instalacja z przeglądarki telefonu.
 
 ## macOS, iPhone

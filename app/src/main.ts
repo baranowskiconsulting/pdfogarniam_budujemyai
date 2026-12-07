@@ -50,7 +50,7 @@ el.addEventListener('epdf:ready', (e) => {
   // pliki od systemu dopiero gdy przeglądarka PDF jest gotowa
   sluchajPlikowZSystemu((p) => otworzPlik(p)).catch((err) => {
     console.error(err);
-    ustawStatus(teksty.bladOtwarcia);
+    ustawStatus(teksty.bladOtwarcia(err));
   });
   // do testów w przeglądarce
   (window as unknown as { pdfogarniam: unknown }).pdfogarniam = { viewer, kopiaBezKomentarzy };
@@ -91,7 +91,7 @@ btnOtworz.addEventListener('click', async () => {
     if (plik) await otworzPlik(plik);
   } catch (err) {
     console.error(err);
-    ustawStatus(teksty.bladOtwarcia);
+    ustawStatus(teksty.bladOtwarcia(err));
   }
 });
 
@@ -114,7 +114,7 @@ async function zapisz(bezKomentarzy: boolean): Promise<void> {
     }
   } catch (err) {
     console.error(err);
-    ustawStatus(teksty.bladZapisu);
+    ustawStatus(teksty.bladZapisu(err));
   }
 }
 
