@@ -1,6 +1,7 @@
 import '@embedpdf/viewer';
 import './style.css';
 import { teksty } from './teksty';
+import { wybierzPdf, zapiszPdf, katalogZeSciezki } from './platforma';
 
 /** Rodzaje adnotacji, które traktujemy jako „komentarze” (usuwane przy „Zapisz bez komentarzy”).
  *  Tekst dopisany na stronie (free-text), podpisy (stamp, ink) i pola formularzy zostają. */
@@ -24,19 +25,23 @@ interface Viewer {
     getActiveId(): string | null;
     download(id: string): Promise<ArrayBuffer | Uint8Array>;
     onOpened(fn: (e: { documentId: string }) => void): () => void;
+    open(wejscie: { kind: 'bytes'; bytes: Uint8Array; name?: string }): Promise<unknown>;
   };
 }
 type ElementPrzegladarki = HTMLElement & { config: Record<string, unknown>; src: unknown; viewer?: Viewer };
 
 const el = document.getElementById('przegladarka') as ElementPrzegladarki;
 const wybor = document.getElementById('wybierz-plik') as HTMLInputElement;
+const btnOtworz = document.getElementById('otworz') as HTMLButtonElement;
 const btnZapisz = document.getElementById('zapisz') as HTMLButtonElement;
 const btnZapiszBez = document.getElementById('zapisz-bez') as HTMLButtonElement;
 const nazwaPliku = document.getElementById('nazwa-pliku') as HTMLSpanElement;
 const status = document.getElementById('status') as HTMLElement;
 
 let nazwa = 'dokument.pdf';
+let katalog: string | undefined; // folder otwartego pliku (okno aplikacji), domyślne miejsce zapisu
 let viewer: Viewer | undefined;
+let nazwaWybranego: string | null = null; // nazwa pliku z naszego okna wyboru (bajty nie niosą nazwy)
 
 el.config = { locale: 'pl', theme: { accent: '#e8590c' } };
 
@@ -46,8 +51,19 @@ el.addEventListener('epdf:ready', (e) => {
   (window as unknown as { pdfogarniam: unknown }).pdfogarniam = { viewer, kopiaBezKomentarzy };
   viewer?.documents.onOpened(({ documentId }) => {
     // plik mógł przyjść z przycisku, przeciągnięcia albo menu przeglądarki: nazwa zawsze z dokumentu
-    const dok = (viewer?.documents as unknown as { get(id: string): { name?: string } | null }).get(documentId);
-    if (dok?.name) nazwa = dok.name;
+    const dokumenty = viewer?.documents as unknown as {
+      get(id: string): { name?: string } | null;
+      rename(id: string, nazwa: string): unknown;
+    };
+    if (nazwaWybranego) {
+      nazwa = nazwaWybranego;
+      nazwaWybranego = null;
+      dokumenty.rename(documentId, nazwa);
+    } else {
+      const dok = dokumenty.get(documentId);
+      if (dok?.name) nazwa = dok.name;
+      katalog = undefined; // plik przeciągnięty albo otwarty z menu przeglądarki: folder nieznany
+    }
     nazwaPliku.textContent = nazwa;
     btnZapisz.disabled = false;
     btnZapiszBez.disabled = false;
@@ -55,13 +71,20 @@ el.addEventListener('epdf:ready', (e) => {
   });
 });
 
-wybor.addEventListener('change', () => {
-  const plik = wybor.files?.[0];
-  if (!plik) return;
-  nazwa = plik.name;
-  nazwaPliku.textContent = plik.name;
-  el.src = plik;
-  wybor.value = '';
+btnOtworz.addEventListener('click', async () => {
+  try {
+    const plik = await wybierzPdf(wybor);
+    if (!plik) return;
+    nazwa = plik.nazwa;
+    nazwaWybranego = plik.nazwa;
+    katalog = katalogZeSciezki(plik.sciezka);
+    nazwaPliku.textContent = plik.nazwa;
+    if (viewer) await viewer.documents.open({ kind: 'bytes', bytes: plik.bajty, name: plik.nazwa });
+    else el.src = plik.bajty;
+  } catch (err) {
+    console.error(err);
+    ustawStatus(teksty.bladOtwarcia);
+  }
 });
 
 btnZapisz.addEventListener('click', () => void zapisz(false));
@@ -74,12 +97,12 @@ async function zapisz(bezKomentarzy: boolean): Promise<void> {
   try {
     if (!bezKomentarzy) {
       const bajty = await viewer.documents.download(id);
-      pobierz(bajty, dopisek(nazwa, 'zmieniony'));
-      ustawStatus(teksty.zapisano(dopisek(nazwa, 'zmieniony')));
+      const zapisany = await zapiszPdf(new Uint8Array(bajty), dopisek(nazwa, 'zmieniony'), katalog);
+      if (zapisany) ustawStatus(teksty.zapisano(zapisany));
     } else {
       const { bajty, pominieto } = await kopiaBezKomentarzy(viewer, id);
-      pobierz(bajty, dopisek(nazwa, 'bez-komentarzy'));
-      ustawStatus(teksty.zapisanoBez(pominieto));
+      const zapisany = await zapiszPdf(new Uint8Array(bajty), dopisek(nazwa, 'bez-komentarzy'), katalog);
+      if (zapisany) ustawStatus(teksty.zapisanoBez(zapisany, pominieto));
     }
   } catch (err) {
     console.error(err);
@@ -104,15 +127,6 @@ export async function kopiaBezKomentarzy(
     await Promise.all(api.list().map((a) => api.delete(a.ref)));
     await api.import(kopia, { history: false });
   }
-}
-
-function pobierz(bajty: ArrayBuffer | Uint8Array, plik: string): void {
-  const blob = new Blob([bajty as BlobPart], { type: 'application/pdf' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = plik;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
 
 function dopisek(plik: string, slowo: string): string {
