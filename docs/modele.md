@@ -54,4 +54,5 @@ Safari zamyka strony powyżej ok. 1,5–3 GB pamięci. Zmieści się najwyżej m
 - Pliki modeli: `litert-community/gemma-4-E2B-it-litert-lm` (`gemma-4-E2B-it.litertlm`, 2 588 147 712 B) i `gemma-4-E4B-it-litert-lm` (3 659 530 240 B), bez logowania, Apache-2.0. Pobieranie z wznawianiem do prywatnego folderu aplikacji.
 - Odpowiedź wymuszona schematem (`ResponseFormat.json`, wymaga `enableResponseFormat = true`). Bez schematu Gemma E2B nie trzyma formatu (pomiar na PC: 0%).
 - Najpierw karta graficzna, przy błędzie procesor. Zgłoszenia: na Adreno 750 (S24 Ultra) GPU pada po ok. 40 rozmowach; E4B na Adreno 750 myli cyfry. Europejski S24 ma Exynos 2400 (Xclipse 940) — brak zgłoszeń, do sprawdzenia.
+- Pomiar w emulatorze Androida 15 (x86_64, sam procesor, LiteRT-LM): **72% (62–80%)**, JSON poprawny 100/100, fałszywe operacje niszczące 9, średnio 4,2 s/polecenie (czas emulatora, nie telefonu). Słabe: dopytaj 2/7, pliki 5/10.
 - Wyniki z telefonu ocenia ten sam skrypt: `python testy/pomiar.py --model <nazwa> --odpowiedzi pomiar.jsonl --tryb s24-gpu`.
