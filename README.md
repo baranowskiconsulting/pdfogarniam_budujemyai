@@ -1,0 +1,57 @@
+# pdfogarniam
+
+Darmowa aplikacja **BudujemyAI** do otwierania i edycji plików PDF oraz zamiany dokumentów (Word, OpenOffice, Dokumenty Google, Markdown) na PDF. Działa **na Twoim urządzeniu**: bez konta, bez chmury, bez wysyłania dokumentów gdziekolwiek.
+
+Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogarniam.pl)** (strona w przygotowaniu).
+
+> **Stan:** etap 0 (próby technologii). Repozytorium jest prywatne; w przyszłości zostanie otwarte na licencji Apache 2.0. Plan i postęp: [`docs/plan.md`](docs/plan.md).
+
+## Trzy tryby pracy
+
+| Tryb | Co robi | Gdzie są Twoje dane |
+|---|---|---|
+| **Tylko lokalnie, bez AI** | pełna edycja PDF i zamiana dokumentów na PDF | wyłącznie na Twoim urządzeniu |
+| **Lokalne AI** | pobierasz mały model AI na urządzenie i mówisz albo piszesz w chmurce czatu, co zmienić w PDF („usuń stronę 3 i zaczernij numery PESEL”) | wyłącznie na Twoim urządzeniu; model działa bez internetu |
+| **Hybrydowo z Claude** (tylko komputer) | podłączasz aplikację do swojego Claude Desktop albo Claude Code | treść dokumentów, które Claude czyta, trafia do Anthropic: zobacz [RODO](docs/tryb-hybrydowy-i-rodo.md) |
+
+## Co potrafi (wersja 1, w budowie)
+
+- **Strony:** scalanie, dzielenie, obracanie, usuwanie, zmiana kolejności.
+- **Komentarze i zakreślenia** (zwykłe komentarze PDF; przy zapisie opcja „zapisz bez komentarzy”).
+- **Tekst, obrazy, podpis odręczny, wypełnianie formularzy.**
+- **Poprawianie istniejącego tekstu** metodą „zakryj i wpisz” (stary fragment jest usuwany z pliku, nowy wpisany w to miejsce).
+- **Anonimizacja:** trwałe zaczernianie (także wzorce: PESEL, NIP, telefon, e-mail) i **OCR** skanów po polsku.
+- **Zamiana na PDF:** DOCX, XLSX, PPTX, Markdown; ODT przez LibreOffice; Dokumenty Google przez pobranie DOCX. Opcjonalnie „Popraw układ z AI”.
+- **Czat głosowy** z lokalnym modelem: polecenie → lista zmian do zatwierdzenia → „Zatwierdź” albo „Cofnij”.
+
+## Systemy
+
+| Funkcja | Windows | Mac | Android | iPhone (Safari) |
+|---|---|---|---|---|
+| Edycja PDF, zaczernianie | tak | tak | tak | tak |
+| Zamiana DOCX/XLSX/PPTX/MD na PDF | tak | tak | tak | do sprawdzenia |
+| ODT na PDF | z LibreOffice | z LibreOffice | zapisz jako DOCX | zapisz jako DOCX |
+| Lokalne AI i głos | Ollama + Whisper | Ollama + Whisper | LiteRT-LM | do sprawdzenia |
+| Tryb hybrydowy z Claude | tak | tak | nie | nie |
+
+## Prywatność w skrócie
+
+- Aplikacja nie ma telemetrii ani konta. Błędy zapisuje tylko w lokalnym dzienniku.
+- W trybie lokalnym łączy się z internetem tylko wtedy, gdy o to poprosisz: pobranie modelu, sprawdzenie aktualizacji, pobranie Dokumentu Google z linku.
+- Model AI nie zmienia pliku sam: proponuje listę zmian, a zmiany usuwające coś zawsze zatwierdzasz.
+
+## Dokumentacja (know-how)
+
+- [Plan i etapy](docs/plan.md)
+- [Architektura](docs/architektura.md): jak zbudowana jest aplikacja i dlaczego
+- [Modele AI](docs/modele.md): które modele, na jakim sprzęcie, jak mierzymy margines błędu
+- [Tryb hybrydowy i RODO](docs/tryb-hybrydowy-i-rodo.md)
+- [Bezpieczeństwo](docs/bezpieczenstwo.md)
+- [Budowanie na każdy system](docs/budowanie.md)
+- [Pułapki](docs/pulapki.md): co już nas zaskoczyło
+
+## Licencja
+
+Apache License 2.0, zobacz [`LICENSE`](LICENSE) i [`NOTICE`](NOTICE). Wszystkie zależności muszą mieć licencję zgodną z Apache 2.0 (bez AGPL/GPL).
+
+Autor: Daniel Baranowski, [BudujemyAI](https://budujemyai.pl).

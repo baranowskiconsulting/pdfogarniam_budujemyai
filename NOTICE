@@ -1,0 +1,16 @@
+pdfogarniam
+Copyright 2026 Daniel Baranowski, BudujemyAI
+
+This product is licensed under the Apache License, Version 2.0
+(see the LICENSE file).
+
+This product is designed to use the following third-party components,
+each under its own license (the list is completed as components are added):
+
+- EmbedPDF (https://github.com/embedpdf/embed-pdf-viewer) - Apache-2.0 / MIT
+- PDFium (https://pdfium.googlesource.com/pdfium/) - Apache-2.0 / BSD-3-Clause
+- Tauri (https://tauri.app) - Apache-2.0 / MIT
+
+Optional programs installed separately by the user and NOT distributed
+with this product: Ollama (MIT), LibreOffice (MPL-2.0). AI models
+downloaded on request are subject to their own licenses (see docs/modele.md).

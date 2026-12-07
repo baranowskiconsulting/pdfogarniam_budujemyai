@@ -1,0 +1,15 @@
+node_modules/
+dist/
+target/
+.env
+.env.*
+.vercel/
+*.log
+STAN.local.md
+# pliki prob i pomiarow z prywatnymi danymi
+testy/prywatne/
+testy/wyniki/surowe/
+# modele AI
+*.gguf
+*.litertlm
+*.bin
