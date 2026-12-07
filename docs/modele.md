@@ -6,13 +6,17 @@
 
 | Model | Tag | Rozmiar | Wymagania | Licencja | Margines błędu |
 |---|---|---|---|---|---|
-| Qwen3.5 4B Q4 (domyślny) | `qwen3.5:4b-q4_K_M` | 3,3 GB | 8 GB RAM, bez karty graficznej | Apache-2.0 | do zmierzenia |
-| Bonsai 8B (1-bit), najlżejszy | `hf.co/prism-ml/Bonsai-8B-gguf:Q1_0` | 1,2 GB | 4–8 GB RAM | Apache-2.0 | do zmierzenia |
-| Bielik 11B v3.1 Q4 (najlepszy polski) | `SpeakLeash/bielik-11b-v3.1-instruct:Q4_K_M` | 6,7 GB | 16 GB RAM albo karta 8 GB | Apache-2.0 | do zmierzenia |
-| Gemma 4 E4B Q4 | `gemma4:e4b-it-q4_K_M` | 6,6 GB | 16 GB RAM | Apache-2.0 | do zmierzenia |
+| Qwen3.5 4B Q4 (domyślny) | `qwen3.5:4b-q4_K_M` | 3,3 GB | 8 GB RAM, bez karty graficznej | Apache-2.0 | 83% (75–89%) z kartą; 80% (71–87%) sam procesor, 5,6 s/polecenie |
+| Bonsai 8B (1-bit), najlżejszy | `hf.co/prism-ml/Bonsai-8B-gguf:Q1_0` | 1,2 GB | 4–8 GB RAM | Apache-2.0 | 64% (54–73%); sam procesor 2,4 s/polecenie |
+| Bielik 11B v3.1 Q4 (najlepszy polski) | `SpeakLeash/bielik-11b-v3.1-instruct:Q4_K_M` | 6,7 GB | 16 GB RAM albo karta 8 GB | Apache-2.0 | 73% (64–81%), bez wymuszonego schematu |
+| Gemma 4 E4B Q4 | `gemma4:e4b-it-q4_K_M` | 6,6 GB | 16 GB RAM | Apache-2.0 | 92% (85–96%) |
 | Qwen4 35B-A3B Q4 (tylko informacja) | `qwen4:35b-a3b-q4_K_M` | 36 GB | najlepiej 48 GB RAM; 16 GB VRAM + 32 GB RAM wystarczą, ale wolniej | Apache-2.0 | do zmierzenia |
 
-**Bonsai** nie jest w oficjalnej bibliotece Ollamy; pobiera się go z Hugging Face. Jeśli Ollama go nie uruchomi, aplikacja użyje dołączonego serwera llama.cpp, który słucha wyłącznie na `127.0.0.1`.
+Wyniki: pierwszy pomiar 2026-12-07, zestaw v0 (100 poleceń), RTX 5060 Ti; w nawiasie 95% przedział Wilsona. Szczegóły w `testy/wyniki/`.
+
+**Bonsai** nie jest w oficjalnej bibliotece Ollamy; pobiera się go z Hugging Face. Zwykła Ollama (0.40.21) uruchamia go bez dodatków (sprawdzone 2026-12-07).
+
+**Bielik** w Ollamie nie przyjmuje wymuszonego schematu JSON (błąd „Failed to initialize samplers”); aplikacja porządkuje jego odpowiedź (numery stron zapisane jako tekst, nadmiarowe nawiasy) przed sprawdzeniem schematu.
 
 **Qwen3.5** ma domyślnie włączone „myślenie”; do zamiany polecenia na JSON wyłączamy je (`think: false`), inaczej odpowiedź trwa kilka razy dłużej.
 

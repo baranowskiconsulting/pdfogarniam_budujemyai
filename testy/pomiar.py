@@ -26,6 +26,7 @@ NISZCZACE = set(SCHEMAT["x-niszczace"])
 FORMAT = {k: v for k, v in SCHEMAT.items() if not k.startswith("x-") and not k.startswith("$")
           and k not in ("title", "description")}
 OLLAMA = "http://127.0.0.1:11434/api/chat"
+BEZ_SCHEMATU = False  # dla modeli, przy których Ollama nie przyjmuje wymuszonego schematu (np. Bielik)
 
 PROMPT_SYSTEMOWY = """Jesteś modułem aplikacji pdfogarniam. Zamieniasz polecenie użytkownika na listę operacji na otwartym dokumencie PDF. Odpowiadasz wyłącznie obiektem JSON {"operacje": [...]}.
 
@@ -67,13 +68,14 @@ def zapytaj(model: str, p: dict, cpu: bool, think: bool | None) -> tuple[str, fl
     cialo = {
         "model": model,
         "stream": False,
-        "format": FORMAT,
         "options": {"temperature": 0, "seed": 1, "num_ctx": 4096},
         "messages": [
             {"role": "system", "content": PROMPT_SYSTEMOWY},
             {"role": "user", "content": wiadomosc_uzytkownika(p)},
         ],
     }
+    if not BEZ_SCHEMATU:
+        cialo["format"] = FORMAT
     if cpu:
         cialo["options"]["num_gpu"] = 0
     if think is not None:
@@ -124,11 +126,41 @@ def pasuje(ocz: dict, got: dict) -> bool:
     return True
 
 
+def _liczby(v):
+    """'3' -> [3], '4,5,6' / '4-6' -> [4,5,6], 3 -> [3]. Inne wartości bez zmian."""
+    if isinstance(v, int):
+        return [v]
+    if isinstance(v, str):
+        wynik = []
+        for a, b in re.findall(r"(\d+)\s*(?:[-–]\s*(\d+))?", v):
+            wynik.extend(range(int(a), int(b) + 1) if b else [int(a)])
+        return wynik or v
+    return v
+
+
+def normalizuj(op: dict) -> dict:
+    """Ta sama warstwa porządkująca, która będzie w aplikacji przed walidacją schematu."""
+    o = dict(op)
+    if "strony" in o:
+        o["strony"] = _liczby(o["strony"])
+    for k in ("strona", "kat", "przed_strona"):
+        if isinstance(o.get(k), str) and o[k].strip().isdigit():
+            o[k] = int(o[k])
+    return o
+
+
+def wczytaj_operacje(tekst: str) -> list[dict]:
+    """Pierwszy obiekt JSON w odpowiedzi (toleruje tekst wokół i nadmiarowe nawiasy)."""
+    obiekt, _ = json.JSONDecoder().raw_decode(tekst[tekst.index("{"):])
+    ops = obiekt["operacje"]
+    assert isinstance(ops, list) and all(isinstance(o, dict) for o in ops)
+    return [normalizuj(o) for o in ops]
+
+
 def ocen(oczekiwane: list[dict], tekst: str) -> dict:
     wynik = {"json_ok": False, "typy_ok": False, "pelny_ok": False, "falszywe_niszczace": False}
     try:
-        ops = json.loads(tekst)["operacje"]
-        assert isinstance(ops, list) and all(isinstance(o, dict) for o in ops)
+        ops = wczytaj_operacje(tekst)
     except Exception:
         return wynik
     wynik["json_ok"] = True
@@ -162,7 +194,10 @@ def main() -> int:
     ap.add_argument("--zestaw", default=str(KATALOG / "polecenia" / "zestaw-v0.jsonl"))
     ap.add_argument("--cpu", action="store_true", help="bez karty graficznej (symulacja słabego laptopa)")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--bez-schematu", action="store_true", help="bez wymuszonego schematu JSON (wynik oznaczony)")
     a = ap.parse_args()
+    global BEZ_SCHEMATU
+    BEZ_SCHEMATU = a.bez_schematu
 
     polecenia = [json.loads(l) for l in Path(a.zestaw).read_text(encoding="utf-8").splitlines() if l.strip()]
     if a.limit:
@@ -197,7 +232,7 @@ def main() -> int:
         kk[0] += c["pelny_ok"]
         kk[1] += 1
     podsum = {
-        "model": a.model, "tryb": "cpu" if a.cpu else "gpu", "data": dt.date.today().isoformat(),
+        "model": a.model, "tryb": ("cpu" if a.cpu else "gpu") + ("-bez-schematu" if a.bez_schematu else ""), "data": dt.date.today().isoformat(),
         "zestaw": Path(a.zestaw).name, "n": n,
         "poprawne": ok, "poprawne_proc": round(100 * ok / n, 1),
         "przedzial95": [round(100 * lo, 1), round(100 * hi, 1)],
@@ -208,7 +243,7 @@ def main() -> int:
     }
     wyj = KATALOG / "wyniki"
     wyj.mkdir(exist_ok=True)
-    nazwa = re.sub(r"[^\w.-]+", "_", a.model) + ("-cpu" if a.cpu else "") + f"-{podsum['data']}.json"
+    nazwa = re.sub(r"[^\w.-]+", "_", a.model) + ("-cpu" if a.cpu else "") + ("-bez-schematu" if a.bez_schematu else "") + f"-{podsum['data']}.json"
     (wyj / nazwa).write_text(json.dumps({"podsumowanie": podsum, "przypadki": przypadki},
                                         ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(podsum, ensure_ascii=False, indent=1))

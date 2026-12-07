@@ -9,3 +9,6 @@ Rzeczy, które zaskoczyły nas przy budowie. Każda z datą i sposobem ominięci
 - **2026-12-07 — Plik `.gdoc`.** To tylko link do dokumentu w chmurze, nie treść. Konwersja wymaga pobrania DOCX.
 - **2026-12-07 — Qwen4.** W Ollamie jest tylko w rozmiarze 35B-A3B (36 GB). Na laptopy mały odpowiednik to Qwen3.5 4B.
 - **2026-12-07 — macOS 15+ bez podpisu Apple.** „Otwórz mimo to” jest tylko w Ustawieniach → Prywatność i ochrona.
+- **2026-12-07 — EmbedPDF: nowe adnotacje drukują się domyślnie** (`print: true`). Narzędzia komentarzy muszą tworzyć je z `print: false`.
+- **2026-12-07 — Bielik w Ollamie a schemat JSON.** Każdy `format` (także `"json"`) kończy się błędem „Failed to initialize samplers”. Pomiar z `--bez-schematu` i warstwą porządkującą.
+- **2026-12-07 — Ollama trzyma model w trybie z ostatniego wywołania.** Po zapytaniu z `num_gpu: 0` kolejne zapytania bez tej opcji dalej szły na procesorze. Przed zmianą trybu: `ollama stop <model>`.
