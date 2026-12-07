@@ -87,7 +87,7 @@ export function uruchomPanelAi(liczbaStron: () => number): void {
       <span class="ai-stan" data-a="stan-mowy">Mowa: …</span>
       <button type="button" class="przycisk" data-a="pobierz-jezyk" hidden>Pobierz polski (offline)</button>
     </div>
-    <textarea data-a="polecenie" rows="2" placeholder="Np. usuń stronę 2 i zaczernij wszystkie numery PESEL"></textarea>
+    <textarea data-a="polecenie" rows="4" placeholder="Np. usuń stronę 2 i zaczernij wszystkie numery PESEL"></textarea>
     <div class="ai-wiersz">
       <button type="button" class="przycisk" data-a="dyktuj">Dyktuj</button>
       <button type="button" class="przycisk" data-a="wyslij">Wyślij polecenie</button>

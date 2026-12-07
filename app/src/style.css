@@ -92,14 +92,17 @@ html, body { margin: 0; height: 100%; }
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 55dvh;
+  max-height: 75dvh;
   overflow: auto;
+  flex-shrink: 0;
   padding: 10px 12px;
   background: var(--karta);
   border-bottom: 1px solid var(--linia);
   font-size: 14px;
 }
 .ai[hidden] { display: none; }
+/* w kolumnie o ograniczonej wysokości elementy nie mogą się ściskać (pole i wynik robiły się jednolinijkowe) */
+.ai > * { flex-shrink: 0; }
 .ai-naglowek { display: flex; justify-content: space-between; align-items: center; }
 .ai-info { margin: 0; color: var(--tekst-2); font-size: 13px; }
 .ai-wiersz { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -111,13 +114,17 @@ html, body { margin: 0; height: 100%; }
   border-radius: 8px;
   padding: 6px 8px;
 }
-.ai textarea { width: 100%; resize: vertical; }
+.ai textarea { width: 100%; min-height: 5.5em; resize: vertical; font-size: 16px; }
 .ai-stan { color: var(--tekst-2); }
 .ai-wynik {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 12px;
-  max-height: 30dvh;
+  font-size: 13px;
+  min-height: 6em;
+  max-height: 45dvh;
   overflow: auto;
+  padding: 8px;
+  background: var(--tlo);
+  border-radius: 8px;
 }
