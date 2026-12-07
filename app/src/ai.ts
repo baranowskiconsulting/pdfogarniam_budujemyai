@@ -73,6 +73,7 @@ export function uruchomPanelAi(liczbaStron: () => number): void {
     </div>
     <p class="ai-info">Model działa w całości na telefonie. Internet jest potrzebny tylko raz, do pobrania modelu.
       Polecenia i dokumenty nie opuszczają urządzenia.</p>
+    <p class="ai-info"><strong>Wersja próbna:</strong> AI pokazuje listę zmian, ale jeszcze ich nie wprowadza do pliku.</p>
     <label class="ai-wiersz">Model
       <select data-a="model">${MODELE.map((m) => `<option value="${m.id}">${m.nazwa} (${GB(m.rozmiar)} GB)</option>`).join('')}</select>
     </label>
