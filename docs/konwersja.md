@@ -26,7 +26,7 @@ MSYS_NO_PATHCONV=1 typst compile --root . --font-path app/public/czcionki --inpu
 | PPTX (4 slajdy) | dobrze | 16:9, tytuły, punkty z poziomami, tabela ze stylem, obrazek, kolorowy tekst, polskie litery | — |
 | Markdown | bardzo dobrze | nagłówki, listy zagnieżdżone, tabela z wyrównaniem, cytat, blok kodu, kod w linii, przekreślenie, linia pozioma, numer strony | link wychodzi jako zwykły tekst (bez podkreślenia) — do ustawienia w szablonie |
 | XLSX (2 arkusze) | słabo | tytuł w kolorze, tło nagłówka, ramki, zawijanie tekstu, oba arkusze | **kwoty w zapisie angielskim** („4,800.00 zł” zamiast „4 800,00 zł”); szeroka tabela dzielona na dwie strony (Excel też tak drukuje bez „dopasuj do strony”); formuły bez zapisanych wyników drukują się puste — pliki z Excela mają wyniki zapisane, więc to dotyczy tylko plików z generatorów |
-| ODT | nie działa | — | potrzebny LibreOffice (plan: „wierna konwersja”, gdy jest na komputerze) |
+| ODT | dobrze przez LibreOffice | tytuł w kolorze, pogrubienia, lista, tabela z tłem nagłówka i ramkami, kursywa, polskie litery | `office2pdf` nie obsługuje ODT; bez LibreOffice — komunikat „zapisz jako DOCX” |
 | Dokument Google | nie sprawdzone | — | potrzebny link „każdy z linkiem może wyświetlać” (aplikacja pobiera DOCX) |
 
 ## Wnioski na etap 3
@@ -36,3 +36,16 @@ MSYS_NO_PATHCONV=1 typst compile --root . --font-path app/public/czcionki --inpu
 3. Pakiet `cmarker` dołączyć do aplikacji (bez pobierania przy pierwszej konwersji).
 4. ODT: LibreOffice, jeśli jest; inaczej komunikat „zapisz jako DOCX” (decyzja z planu — bez własnego konwertera ODT).
 5. Do porównania z oryginałem potrzebny wzorzec z Worda/Excela — na tym komputerze nie ma Office ani LibreOffice; Daniel ocenia zbliżenia wzrokiem.
+
+## Porównanie z LibreOffice 26.8.3 (2026-12-08, Daniel zainstalował)
+
+`soffice --headless --convert-to pdf` (osobny profil w `C:\dev\_tmp\pdfogarniam\lo-profil`). Czas: 1,3–1,9 s na plik (pierwsze uruchomienie 7 s).
+
+| Format | office2pdf | LibreOffice |
+|---|---|---|
+| DOCX | prawie identyczny wynik (te same łamania w tabeli, stopka, kolory) | wzorzec |
+| XLSX | kwoty po angielsku, formuły bez zapisanych wyników puste | **kwoty po polsku („4 800,00 zł”), przelicza formuły** |
+| PPTX | dobrze | dobrze |
+| ODT | nie obsługuje | dobrze |
+
+Wniosek: domyślnie `office2pdf` (szybko, w aplikacji, także na Androidzie); gdy na komputerze jest LibreOffice — przycisk „wierna konwersja” i automatycznie dla ODT oraz XLSX (polski zapis liczb, przeliczone formuły). Zbliżenia: `7-odt-libreoffice`, `8-xlsx-porownanie`, `9-docx-porownanie` w `16 PDFogarniam/konwersja-proba-2026-12-08/`.
