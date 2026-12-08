@@ -61,7 +61,7 @@ export function uruchomCzat(): void {
 
   const rysuj = () => {
     lista.innerHTML = historia.length
-      ? historia.map((w) => `<div class="dymek ${w.kto}">${w.kto === 'ai' ? prostyMarkdown(w.tekst) : escHtml(w.tekst)}${w.dopisek ? `<div class="dopisek">${escHtml(w.dopisek)}</div>` : ''}</div>`).join('')
+      ? historia.map((w) => `<div class="dymek od-${w.kto}">${w.kto === 'ai' ? prostyMarkdown(w.tekst) : escHtml(w.tekst)}${w.dopisek ? `<div class="dopisek">${escHtml(w.dopisek)}</div>` : ''}</div>`).join('')
       : `<p class="info">Zadaj pytanie o otwarty plik. Model odpowiada tylko na podstawie jego treści. ${escHtml(podpowiedzDyktowania())}</p>`;
     lista.scrollTop = lista.scrollHeight;
   };

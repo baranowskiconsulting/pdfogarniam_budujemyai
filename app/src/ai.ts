@@ -148,7 +148,7 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
     panel.hidden = !panel.hidden;
     if (panel.hidden) return;
     pokazTryb();
-    if (naAndroidzie && wTauri) { void odswiezTelefon(); void odswiezMowe(); }
+    if (naAndroidzie && wTauri) { void usunStaryModel().then(odswiezTelefon); void odswiezMowe(); }
     else if (!naAndroidzie) { void odswiezOllame(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
   });
   el('zamknij').addEventListener('click', () => { panel.hidden = true; });
@@ -249,6 +249,19 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
   // ---------- telefon: model i mowa ----------
   if (!naAndroidzie) return;
   let odswiezanie: number | undefined;
+  let staryUsuniety = false;
+  /** Na telefonie zostaje tylko E4B (decyzja z 8.12): wcześniej pobrany E2B zwalnia 2,6 GB miejsca. */
+  async function usunStaryModel(): Promise<void> {
+    if (staryUsuniety) return;
+    staryUsuniety = true;
+    try {
+      const s = await model<Stan>('stan', { plik: 'gemma-4-E2B-it.litertlm' });
+      if (s.jest) {
+        await model('usun', { plik: 'gemma-4-E2B-it.litertlm' });
+        el('stan-mowy').insertAdjacentHTML('beforebegin', '<p class="ai-info">Usunięto stary model Gemma 4 E2B (2,6 GB): aplikacja używa teraz tylko E4B.</p>');
+      }
+    } catch { /* brak starego modelu */ }
+  }
   async function odswiezTelefon(): Promise<void> {
     const stanEl = el<HTMLElement>('stan');
     try {
@@ -261,6 +274,10 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
       else t = `Nie pobrany. Wolne miejsce: ${GB(s.wolneMiejsce)} GB`;
       if (s.blad) t += ` — błąd pobierania: ${s.blad}`;
       stanEl.textContent = t;
+      // tylko przyciski, które mają teraz sens
+      el('pobierz').hidden = s.jest || s.pobiera;
+      el('anuluj').hidden = !s.pobiera;
+      el('usun').hidden = !s.jest || s.pobiera;
       if (!s.pobiera && odswiezanie) { clearInterval(odswiezanie); odswiezanie = undefined; }
     } catch (e) {
       stanEl.textContent = `Niedostępne: ${opisBledu(e)}`;

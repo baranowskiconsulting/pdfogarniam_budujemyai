@@ -201,8 +201,8 @@ html, body { margin: 0; height: 100%; }
 .czat-naglowek .info { font-size: 12px; }
 .czat-lista { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .dymek { max-width: 92%; padding: 8px 11px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.45; }
-.dymek.ja { align-self: flex-end; background: var(--akcent); color: #fff; border-bottom-right-radius: 4px; }
-.dymek.ai { align-self: flex-start; background: var(--tlo); border-bottom-left-radius: 4px; }
+.dymek.od-ja { align-self: flex-end; background: var(--akcent); color: #fff; border-bottom-right-radius: 4px; }
+.dymek.od-ai { align-self: flex-start; background: var(--tlo); border-bottom-left-radius: 4px; }
 .dopisek { margin-top: 4px; font-size: 11px; color: var(--tekst-2); }
 .czat-podpowiedzi { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 8px; }
 .czat-pole { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--linia); }
