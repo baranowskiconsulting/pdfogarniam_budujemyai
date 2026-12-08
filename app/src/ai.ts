@@ -1,32 +1,27 @@
 /**
- * Próba lokalnego AI na telefonie (etap 0): pobranie modelu Gemma 4, polecenie → lista operacji (JSON),
- * pomiar na zestawie 100 poleceń. Operacji jeszcze NIE wykonujemy na dokumencie (etap 4/6).
+ * Panel „AI”: ustawienia (tryb lokalny / Claude, wybór modelu, informacja RODO),
+ * model na telefonie (tylko Gemma 4 E4B), mowa offline, a w trybie Claude — polecenie dla całego dokumentu.
+ * Modele lokalne nie dostają ogólnych poleceń (za mało dokładne): u nich tylko „AI GO” na zaznaczeniu i czat.
  */
 import { invoke } from '@tauri-apps/api/core';
 import schemat from '../../schemat/operacje.v1.json';
 import promptSystemowy from '../../schemat/prompt-systemowy.v0.txt?raw';
 import zestawJsonl from '../../testy/polecenia/zestaw-v0.jsonl?raw';
-import { zapiszPlik } from './platforma';
-
-interface Model { id: string; nazwa: string; plik: string; url: string; rozmiar: number }
-
-const MODELE: Model[] = [
-  {
-    id: 'e2b', nazwa: 'Gemma 4 E2B', plik: 'gemma-4-E2B-it.litertlm', rozmiar: 2_588_147_712,
-    url: 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm',
-  },
-  {
-    id: 'e4b', nazwa: 'Gemma 4 E4B', plik: 'gemma-4-E4B-it.litertlm', rozmiar: 3_659_530_240,
-    url: 'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm',
-  },
-];
+import { wTauri, zapiszPlik } from './platforma';
+import { czytajJson, modeleOllamy, stanClaude, zapytajAi } from './silnik-ai';
+import { aktywnyId, liczbaStron, wersja } from './dokument';
+import { dyktuj, podpowiedzDyktowania } from './mowa';
+import { escHtml, opisBledu, otworzOkno } from './okno';
+import { czyNiszczaca, opisOperacji, problemy, wykonaj, type Narzedzia, type Operacja } from './polecenia';
+import {
+  DOMYSLNY_MODEL_OLLAMY, MODELE_CLAUDE, MODEL_TELEFONU, TEKST_RODO, naAndroidzie, opisModelu, ustawienia, zapiszUstawienia,
+  type TrybAi,
+} from './ustawienia';
 
 /** Schemat do wymuszenia odpowiedzi (bez pól pomocniczych x-…, jak w testy/pomiar.py). */
-const SCHEMAT_ODPOWIEDZI = JSON.stringify(
-  Object.fromEntries(
-    Object.entries(schemat as Record<string, unknown>).filter(
-      ([k]) => !k.startsWith('x-') && !k.startsWith('$') && k !== 'title' && k !== 'description',
-    ),
+const SCHEMAT_ODPOWIEDZI = Object.fromEntries(
+  Object.entries(schemat as Record<string, unknown>).filter(
+    ([k]) => !k.startsWith('x-') && !k.startsWith('$') && k !== 'title' && k !== 'description',
   ),
 );
 
@@ -34,18 +29,16 @@ interface Stan {
   jest: boolean; rozmiar: number; pobiera: boolean; pobrano: number; calosc: number;
   blad: string | null; zaladowany: boolean; backend: string | null; wolneMiejsce: number;
 }
-interface Odpowiedz { tekst: string; sekundy: number; backend: string }
 interface Polecenie { id: string; kat: string; n: number; polecenie: string; dokument?: string }
+interface StanMowy {
+  naUrzadzeniu: boolean; mikrofon: boolean; sdk: number;
+  polskiZainstalowany?: boolean; polskiDoPobrania?: boolean; zainstalowane?: string[];
+}
 
 const model = <T>(polecenie: string, argumenty: Record<string, unknown>) =>
   invoke<T>('natywne', { wtyczka: 'model', polecenie, argumenty });
 const mowa = <T>(polecenie: string, argumenty: Record<string, unknown> = {}) =>
   invoke<T>('natywne', { wtyczka: 'mowa', polecenie, argumenty });
-
-interface StanMowy {
-  naUrzadzeniu: boolean; mikrofon: boolean; sdk: number;
-  polskiZainstalowany?: boolean; polskiDoPobrania?: boolean; zainstalowane?: string[]; bladSprawdzenia?: number;
-}
 
 /** Ta sama postać wiadomości co `wiadomosc_uzytkownika` w testy/pomiar.py. */
 export function wiadomoscUzytkownika(p: { n: number; polecenie: string; dokument?: string }): string {
@@ -55,78 +48,224 @@ export function wiadomoscUzytkownika(p: { n: number; polecenie: string; dokument
   return czesci.join('\n');
 }
 
-export async function zapytajModel(p: { n: number; polecenie: string; dokument?: string }): Promise<Odpowiedz> {
-  return model<Odpowiedz>('zapytaj', {
-    system: promptSystemowy, wiadomosc: wiadomoscUzytkownika(p), schemat: SCHEMAT_ODPOWIEDZI,
-  });
-}
-
 const GB = (b: number) => (b / 1e9).toLocaleString('pl-PL', { maximumFractionDigits: 2 });
 
-export function uruchomPanelAi(liczbaStron: () => number): void {
+export function pokazRodo(): void {
+  const o = otworzOkno('Informacja (RODO)', `
+    <p>${escHtml(TEKST_RODO)}</p>
+    <div class="wiersz koniec"><button type="button" class="przycisk akcent" data-a="rozumiem">Rozumiem</button></div>`);
+  o.q('rozumiem').onclick = () => { zapiszUstawienia({ rodoPrzeczytane: true }); o.zamknij(); };
+}
+
+export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) => void): void {
   const przycisk = document.getElementById('ai-przelacz') as HTMLButtonElement;
   const panel = document.getElementById('ai') as HTMLElement;
+  const u0 = ustawienia();
   panel.innerHTML = `
     <div class="ai-naglowek">
-      <strong>Lokalne AI (próba)</strong>
+      <strong>Ustawienia AI</strong>
       <button type="button" class="przycisk maly" data-a="zamknij" aria-label="Zamknij">✕</button>
     </div>
-    <p class="ai-info">Model działa w całości na telefonie. Internet jest potrzebny tylko raz, do pobrania modelu.
-      Polecenia i dokumenty nie opuszczają urządzenia.</p>
-    <p class="ai-info"><strong>Wersja próbna:</strong> AI pokazuje listę zmian, ale jeszcze ich nie wprowadza do pliku.</p>
-    <label class="ai-wiersz">Model
-      <select data-a="model">${MODELE.map((m) => `<option value="${m.id}">${m.nazwa} (${GB(m.rozmiar)} GB)</option>`).join('')}</select>
-    </label>
-    <div class="ai-stan" data-a="stan">…</div>
-    <div class="ai-wiersz">
-      <button type="button" class="przycisk" data-a="pobierz">Pobierz model</button>
-      <button type="button" class="przycisk" data-a="anuluj">Przerwij</button>
-      <button type="button" class="przycisk" data-a="zaladuj">Uruchom</button>
-      <button type="button" class="przycisk" data-a="usun">Usuń model</button>
-    </div>
-    <div class="ai-wiersz">
-      <span class="ai-stan" data-a="stan-mowy">Mowa: …</span>
-      <button type="button" class="przycisk" data-a="pobierz-jezyk" hidden>Pobierz polski (offline)</button>
-    </div>
-    <textarea data-a="polecenie" rows="4" placeholder="Np. usuń stronę 2 i zaczernij wszystkie numery PESEL"></textarea>
-    <div class="ai-wiersz">
-      <button type="button" class="przycisk" data-a="dyktuj">Dyktuj</button>
-      <button type="button" class="przycisk" data-a="wyslij">Wyślij polecenie</button>
-      <button type="button" class="przycisk" data-a="pomiar">Pomiar (100 poleceń)</button>
-      <button type="button" class="przycisk" data-a="zapisz-pomiar" disabled>Zapisz wyniki</button>
-    </div>
-    <pre class="ai-wynik" data-a="wynik"></pre>`;
+    <fieldset class="ai-tryb">
+      <legend>Kto ma pracować na dokumencie?</legend>
+      <label><input type="radio" name="tryb" value="lokalnie"> <strong>Lokalnie</strong> — model na tym urządzeniu, nic nie wychodzi z ${naAndroidzie ? 'telefonu' : 'komputera'}</label>
+      <label><input type="radio" name="tryb" value="claude" ${naAndroidzie || !wTauri ? 'disabled' : ''}> <strong>Claude</strong> (Anthropic) — z wyborem modelu${naAndroidzie ? ' (tylko w aplikacji na komputer)' : ''}</label>
+    </fieldset>
+
+    <section data-a="sekcja-lokalnie">
+      ${naAndroidzie ? `
+        <p class="ai-info">Model: <strong>${MODEL_TELEFONU.nazwa}</strong> (${GB(MODEL_TELEFONU.rozmiar)} GB). Pomiar na Samsungu S24: 95% poprawnych poleceń, ok. 4 s na odpowiedź.
+          Internet jest potrzebny tylko raz, do pobrania modelu.</p>
+        <div class="ai-stan" data-a="stan">…</div>
+        <div class="ai-wiersz">
+          <button type="button" class="przycisk" data-a="pobierz">Pobierz model</button>
+          <button type="button" class="przycisk" data-a="anuluj">Przerwij</button>
+          <button type="button" class="przycisk" data-a="usun">Usuń model</button>
+        </div>
+        <div class="ai-wiersz">
+          <span class="ai-stan" data-a="stan-mowy">Mowa: …</span>
+          <button type="button" class="przycisk" data-a="pobierz-jezyk" hidden>Pobierz polski (offline)</button>
+        </div>` : `
+        <label class="ai-wiersz">Model (Ollama na tym komputerze)
+          <select data-a="model-ollamy"><option>${escHtml(u0.modelLokalny)}</option></select>
+          <button type="button" class="przycisk maly" data-a="odswiez-ollame">Odśwież</button>
+        </label>
+        <div class="ai-stan" data-a="stan-ollamy"></div>`}
+      <p class="ai-info">Model lokalny zmienia tylko <strong>zaznaczony fragment</strong> (zaznacz tekst → „Komentarz / AI GO”) i odpowiada w <strong>czacie z dokumentem</strong>.
+        Polecenia dla całego dokumentu wykonuje tylko Claude, bo małe modele za często się w nich mylą.</p>
+    </section>
+
+    <section data-a="sekcja-claude" hidden>
+      <label class="ai-wiersz">Model Claude
+        <select data-a="model-claude">${MODELE_CLAUDE.map((m) => `<option value="${m.id}">${m.nazwa}</option>`).join('')}</select>
+      </label>
+      <div class="ai-stan" data-a="stan-claude"></div>
+      <div class="ai-rodo"><strong>Dane idą do Anthropic.</strong> ${escHtml(TEKST_RODO)}</div>
+      <label class="etykieta">Polecenie dla całego dokumentu
+        <textarea data-a="polecenie" rows="3" placeholder="Np. usuń stronę 2, zaczernij wszystkie numery PESEL i zamień „netto” na „brutto”"></textarea></label>
+      <div class="ai-wiersz">
+        <button type="button" class="przycisk" data-a="dyktuj">🎤 Dyktuj</button>
+        <button type="button" class="przycisk akcent" data-a="wyslij">Pokaż zmiany</button>
+      </div>
+      <div class="ai-wynik" data-a="wynik" hidden></div>
+    </section>
+
+    ${naAndroidzie ? `
+    <details class="ai-testy">
+      <summary>Narzędzia testowe (pomiar dokładności)</summary>
+      <div class="ai-wiersz">
+        <button type="button" class="przycisk" data-a="pomiar">Pomiar (100 poleceń)</button>
+        <button type="button" class="przycisk" data-a="zapisz-pomiar" disabled>Zapisz wyniki</button>
+      </div>
+      <pre class="ai-pomiar" data-a="pomiar-wynik"></pre>
+    </details>` : ''}`;
 
   const el = <T extends HTMLElement>(a: string) => panel.querySelector(`[data-a="${a}"]`) as T;
-  const wybor = el<HTMLSelectElement>('model');
-  const stanEl = el<HTMLElement>('stan');
+  const radio = [...panel.querySelectorAll<HTMLInputElement>('input[name="tryb"]')];
+
+  const pokazTryb = () => {
+    const u = ustawienia();
+    radio.forEach((r) => { r.checked = r.value === u.tryb; });
+    el('sekcja-lokalnie').hidden = u.tryb !== 'lokalnie';
+    el('sekcja-claude').hidden = u.tryb !== 'claude';
+    przycisk.classList.toggle('ostrzezenie', u.tryb === 'claude');
+    przycisk.title = `AI: ${opisModelu(u)}`;
+  };
+  pokazTryb();
+
+  radio.forEach((r) => r.addEventListener('change', () => {
+    const tryb = r.value as TrybAi;
+    const u = zapiszUstawienia({ tryb });
+    pokazTryb();
+    if (tryb === 'claude') {
+      if (!u.rodoPrzeczytane) pokazRodo();
+      void odswiezClaude();
+    }
+    ustawStatus(`AI: ${opisModelu(u)}`);
+  }));
+
+  przycisk.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    if (panel.hidden) return;
+    pokazTryb();
+    if (naAndroidzie && wTauri) { void odswiezTelefon(); void odswiezMowe(); }
+    else if (!naAndroidzie) { void odswiezOllame(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
+  });
+  el('zamknij').addEventListener('click', () => { panel.hidden = true; });
+
+  // ---------- Claude ----------
+  const wyborClaude = el<HTMLSelectElement>('model-claude');
+  wyborClaude.value = u0.modelClaude;
+  wyborClaude.addEventListener('change', () => { zapiszUstawienia({ modelClaude: wyborClaude.value }); pokazTryb(); });
+
+  async function odswiezClaude(): Promise<void> {
+    const s = await stanClaude().catch((e) => ({ jest: false, wersja: null, blad: opisBledu(e), sciezka: null }));
+    el('stan-claude').textContent = s.jest
+      ? `Claude Code ${s.wersja ?? ''} gotowy (używa Twojego konta Claude).`
+      : `Nie widzę Claude Code na tym komputerze. ${s.blad ?? ''} Zainstaluj Claude Code i zaloguj się.`;
+  }
+
   const wynik = el<HTMLElement>('wynik');
-  const wybrany = () => MODELE.find((m) => m.id === wybor.value) ?? MODELE[0];
-  let wynikiPomiaru: string[] = [];
-  let odswiezanie: number | undefined;
-
-  const pokaz = (t: string) => { wynik.textContent = t; };
-  const blad = (e: unknown) => pokaz(`Błąd: ${e instanceof Error ? e.message : String(e)}`);
-
-  async function odswiez(): Promise<Stan | null> {
+  el('dyktuj').addEventListener('click', async () => {
+    try { await dyktuj(el<HTMLTextAreaElement>('polecenie'), (t) => { wynik.hidden = false; wynik.textContent = t; }); }
+    catch (e) { wynik.hidden = false; wynik.textContent = opisBledu(e); }
+  });
+  el('wyslij').addEventListener('click', async () => {
+    const tekst = el<HTMLTextAreaElement>('polecenie').value.trim();
+    if (!tekst) return;
+    const n = liczbaStron();
+    wynik.hidden = false;
+    if (!n) { wynik.textContent = 'Najpierw otwórz plik PDF.'; return; }
+    wynik.textContent = `Claude myśli (${opisModelu()})…`;
+    const btn = el<HTMLButtonElement>('wyslij');
+    btn.disabled = true;
     try {
-      const m = wybrany();
+      const r = await zapytajAi({ system: promptSystemowy, wiadomosc: wiadomoscUzytkownika({ n, polecenie: tekst }), schemat: SCHEMAT_ODPOWIEDZI, temperatura: 0 });
+      const ops = (czytajJson<{ operacje: Operacja[] }>(r.tekst).operacje ?? []);
+      pokazOperacje(ops, r.sekundy);
+    } catch (e) {
+      wynik.textContent = `Nie udało się. ${opisBledu(e)}`;
+    } finally { btn.disabled = false; }
+  });
+
+  function pokazOperacje(ops: Operacja[], sekundy: number): void {
+    const pytania = ops.filter((o) => o.typ === 'dopytaj');
+    const zmiany = ops.filter((o) => o.typ !== 'dopytaj');
+    const zle = problemy(zmiany);
+    wynik.innerHTML = `
+      ${pytania.map((p) => `<p class="ai-pytanie">${escHtml(opisOperacji(p))}</p>`).join('')}
+      ${zmiany.length ? `<p><strong>Proponowane zmiany</strong> (${sekundy.toFixed(1)} s):</p>
+        <ol>${zmiany.map((o) => `<li>${czyNiszczaca(o) ? '⚠ ' : ''}${escHtml(opisOperacji(o))}</li>`).join('')}</ol>
+        ${zle.length ? `<p class="ai-blad">Nie wykonam, bo: ${zle.map(escHtml).join('; ')}. Popraw polecenie.</p>` :
+          `<p class="ai-info">⚠ = zmiana, która coś usuwa z pliku. Cofniesz ją strzałką „Cofnij”.</p>
+           <div class="ai-wiersz"><button type="button" class="przycisk akcent" data-a="wykonaj">Wykonaj zmiany</button></div>`}` :
+        (pytania.length ? '' : '<p>Brak zmian do wykonania.</p>')}`;
+    const btn = wynik.querySelector<HTMLButtonElement>('[data-a="wykonaj"]');
+    // lista dotyczy dokumentu w tej wersji: po przełączeniu pliku albo innej zmianie trzeba zapytać od nowa
+    const dok = aktywnyId();
+    const wersjaListy = wersja();
+    if (btn) btn.onclick = async () => {
+      if (aktywnyId() !== dok || wersja() !== wersjaListy) {
+        wynik.innerHTML = '<p class="ai-blad">Dokument zmienił się od przygotowania listy. Kliknij „Pokaż zmiany” jeszcze raz.</p>';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Wykonuję…';
+      try {
+        const raport = await wykonaj(zmiany, narzedzia);
+        wynik.innerHTML = `<p><strong>Gotowe:</strong></p><ul>${raport.map((r) => `<li>${escHtml(r)}</li>`).join('')}</ul>`;
+        ustawStatus('Zmiany z polecenia wprowadzone. Zapisz szkic albo pobierz PDF.');
+      } catch (e) {
+        wynik.innerHTML = `<p class="ai-blad">Nie udało się wykonać zmian. ${escHtml(opisBledu(e))}</p>`;
+      }
+    };
+  }
+
+  // ---------- Ollama (komputer) ----------
+  async function odswiezOllame(): Promise<void> {
+    if (naAndroidzie) return;
+    const wybor = el<HTMLSelectElement>('model-ollamy');
+    const stan = el<HTMLElement>('stan-ollamy');
+    try {
+      const lista = await modeleOllamy();
+      const u = ustawienia();
+      if (!lista.length) { stan.textContent = 'Ollama działa, ale nie ma modeli. Pobierz np. gemma4:e4b-it-q4_K_M.'; return; }
+      const wybrany = lista.includes(u.modelLokalny) ? u.modelLokalny : (lista.includes(DOMYSLNY_MODEL_OLLAMY) ? DOMYSLNY_MODEL_OLLAMY : lista[0]);
+      wybor.innerHTML = lista.map((m) => `<option ${m === wybrany ? 'selected' : ''}>${escHtml(m)}</option>`).join('');
+      if (wybrany !== u.modelLokalny) zapiszUstawienia({ modelLokalny: wybrany });
+      stan.textContent = `Ollama gotowa: ${lista.length} modeli. Polecany: Gemma 4 E4B (dokładny i szybki).`;
+    } catch (e) {
+      stan.textContent = opisBledu(e);
+    }
+  }
+  if (!naAndroidzie) {
+    el<HTMLSelectElement>('model-ollamy').addEventListener('change', (e) => {
+      zapiszUstawienia({ modelLokalny: (e.target as HTMLSelectElement).value });
+      pokazTryb();
+    });
+    el('odswiez-ollame').addEventListener('click', () => void odswiezOllame());
+  }
+
+  // ---------- telefon: model i mowa ----------
+  if (!naAndroidzie) return;
+  let odswiezanie: number | undefined;
+  async function odswiezTelefon(): Promise<void> {
+    const stanEl = el<HTMLElement>('stan');
+    try {
+      const m = MODEL_TELEFONU;
       const s = await model<Stan>('stan', { plik: m.plik });
       let t: string;
       if (s.pobiera) t = `Pobieranie: ${GB(s.pobrano)} z ${GB(s.calosc || m.rozmiar)} GB (${Math.floor((100 * s.pobrano) / (s.calosc || m.rozmiar))}%)`;
       else if (s.zaladowany) t = `Gotowy (${s.backend === 'gpu' ? 'karta graficzna' : 'procesor'})`;
-      else if (s.jest) t = 'Pobrany, nie uruchomiony';
+      else if (s.jest) t = 'Pobrany. Uruchomi się przy pierwszym użyciu.';
       else t = `Nie pobrany. Wolne miejsce: ${GB(s.wolneMiejsce)} GB`;
       if (s.blad) t += ` — błąd pobierania: ${s.blad}`;
       stanEl.textContent = t;
       if (!s.pobiera && odswiezanie) { clearInterval(odswiezanie); odswiezanie = undefined; }
-      return s;
     } catch (e) {
-      stanEl.textContent = `Niedostępne: ${e instanceof Error ? e.message : String(e)}`;
-      return null;
+      stanEl.textContent = `Niedostępne: ${opisBledu(e)}`;
     }
   }
-
   async function odswiezMowe(): Promise<void> {
     const el2 = el<HTMLElement>('stan-mowy');
     const btn = el<HTMLButtonElement>('pobierz-jezyk');
@@ -136,98 +275,59 @@ export function uruchomPanelAi(liczbaStron: () => number): void {
       if (!s.naUrzadzeniu) el2.textContent = 'Mowa: ten telefon nie rozpoznaje mowy bez internetu';
       else if (s.polskiZainstalowany) el2.textContent = 'Mowa: polski offline gotowy';
       else if (s.polskiDoPobrania) el2.textContent = 'Mowa: polski offline do pobrania';
-      else if (s.sdk < 33) el2.textContent = 'Mowa: rozpoznawanie na urządzeniu (Android < 13, bez sprawdzenia języka)';
+      else if (s.sdk < 33) el2.textContent = 'Mowa: rozpoznawanie na urządzeniu';
       else el2.textContent = `Mowa: brak polskiego offline (${(s.zainstalowane ?? []).join(', ') || 'brak języków'})`;
     } catch (e) {
-      el2.textContent = `Mowa: niedostępna (${e instanceof Error ? e.message : String(e)})`;
+      el2.textContent = `Mowa: niedostępna (${opisBledu(e)})`;
     }
   }
-
-  przycisk.addEventListener('click', () => {
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) { void odswiez(); void odswiezMowe(); }
-  });
   el('pobierz-jezyk').addEventListener('click', async () => {
-    try { await mowa('pobierzJezyk'); pokaz('Telefon pobiera polski pakiet mowy. Sprawdź za chwilę.'); } catch (e) { blad(e); }
+    try { await mowa('pobierzJezyk'); el('stan-mowy').textContent = 'Telefon pobiera polski pakiet mowy. Sprawdź za chwilę.'; }
+    catch (e) { el('stan-mowy').textContent = opisBledu(e); }
   });
-  el('dyktuj').addEventListener('click', async () => {
-    const pole = el<HTMLTextAreaElement>('polecenie');
-    pokaz('Słucham… mów polecenie.');
-    try {
-      const r = await mowa<{ tekst: string }>('sluchaj');
-      pole.value = r.tekst;
-      pokaz(r.tekst ? 'Rozpoznano. Sprawdź tekst i stuknij „Wyślij polecenie”.' : 'Nic nie rozpoznano.');
-    } catch (e) { blad(e); }
-  });
-  el('zamknij').addEventListener('click', () => { panel.hidden = true; });
-  wybor.addEventListener('change', () => void odswiez());
-
   el('pobierz').addEventListener('click', async () => {
-    const m = wybrany();
+    const m = MODEL_TELEFONU;
     try {
       await model('pobierz', { plik: m.plik, url: m.url, rozmiar: m.rozmiar });
-      odswiezanie ??= window.setInterval(() => void odswiez(), 1000);
-      void odswiez();
-    } catch (e) { blad(e); }
+      odswiezanie ??= window.setInterval(() => void odswiezTelefon(), 1000);
+      void odswiezTelefon();
+    } catch (e) { el('stan').textContent = opisBledu(e); }
   });
-  el('anuluj').addEventListener('click', async () => { await model('anuluj', {}); void odswiez(); });
+  el('anuluj').addEventListener('click', async () => { await model('anuluj', {}); void odswiezTelefon(); });
   el('usun').addEventListener('click', async () => {
-    try { await model('usun', { plik: wybrany().plik }); void odswiez(); } catch (e) { blad(e); }
-  });
-  el('zaladuj').addEventListener('click', async () => {
-    pokaz('Uruchamiam model…');
-    try {
-      const r = await model<{ backend: string; sekundy: number }>('zaladuj', { plik: wybrany().plik });
-      pokaz(`Uruchomiony (${r.backend}) w ${r.sekundy.toFixed(1)} s`);
-      void odswiez();
-    } catch (e) { blad(e); }
+    try { await model('usun', { plik: MODEL_TELEFONU.plik }); void odswiezTelefon(); } catch (e) { el('stan').textContent = opisBledu(e); }
   });
 
-  el('wyslij').addEventListener('click', async () => {
-    const tekst = el<HTMLTextAreaElement>('polecenie').value.trim();
-    if (!tekst) return;
-    pokaz('Myślę…');
-    try {
-      const r = await zapytajModel({ n: liczbaStron(), polecenie: tekst });
-      pokaz(`${formatuj(r.tekst)}\n\n${r.sekundy.toFixed(2)} s, ${r.backend}`);
-    } catch (e) { blad(e); }
-  });
-
+  // ---------- pomiar dokładności (narzędzia testowe) ----------
+  let wynikiPomiaru: string[] = [];
+  const pomiarWynik = el<HTMLElement>('pomiar-wynik');
   el('pomiar').addEventListener('click', async () => {
     const polecenia: Polecenie[] = zestawJsonl.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
     wynikiPomiaru = [];
     (el('zapisz-pomiar') as HTMLButtonElement).disabled = true;
     let suma = 0;
-    let backend = '';
     for (const [i, p] of polecenia.entries()) {
-      pokaz(`Pomiar: ${i + 1} z ${polecenia.length}…`);
+      pomiarWynik.textContent = `Pomiar: ${i + 1} z ${polecenia.length}…`;
       try {
-        const r = await zapytajModel(p);
+        const r = await zapytajAi({ system: promptSystemowy, wiadomosc: wiadomoscUzytkownika(p), schemat: SCHEMAT_ODPOWIEDZI, temperatura: 0 });
         suma += r.sekundy;
-        backend = r.backend;
         wynikiPomiaru.push(JSON.stringify({ id: p.id, odpowiedz: r.tekst, sekundy: Math.round(r.sekundy * 100) / 100 }));
       } catch (e) {
-        wynikiPomiaru.push(JSON.stringify({ id: p.id, odpowiedz: '', sekundy: 0, blad: e instanceof Error ? e.message : String(e) }));
+        wynikiPomiaru.push(JSON.stringify({ id: p.id, odpowiedz: '', sekundy: 0, blad: opisBledu(e) }));
       }
     }
-    pokaz(`Pomiar gotowy: ${polecenia.length} poleceń, średnio ${(suma / polecenia.length).toFixed(2)} s (${backend}).\n` +
-      'Zapisz wyniki i wyślij plik do oceny (skrypt testy/pomiar.py --odpowiedzi).');
+    pomiarWynik.textContent = `Pomiar gotowy: ${polecenia.length} poleceń, średnio ${(suma / polecenia.length).toFixed(2)} s.`;
     (el('zapisz-pomiar') as HTMLButtonElement).disabled = false;
   });
-
   el('zapisz-pomiar').addEventListener('click', async () => {
     const bajty = new TextEncoder().encode(wynikiPomiaru.join('\n') + '\n');
-    const nazwa = `pomiar-${wybrany().id}-${new Date().toISOString().slice(0, 10)}.jsonl`;
+    const nazwa = `pomiar-${MODEL_TELEFONU.id}-${new Date().toISOString().slice(0, 10)}.jsonl`;
     try {
       const z = await zapiszPlik(bajty, nazwa, { name: 'Wyniki', extensions: ['jsonl', 'txt'] }, 'application/octet-stream');
-      if (z) pokaz(`Zapisano: ${z}`);
-    } catch (e) { blad(e); }
+      if (z) pomiarWynik.textContent = `Zapisano: ${z}`;
+    } catch (e) { pomiarWynik.textContent = opisBledu(e); }
   });
 
   // do testów przez narzędzia deweloperskie (emulator)
-  (window as unknown as { pdfogarniamAi: unknown }).pdfogarniamAi = { model, mowa, zapytajModel, MODELE };
-}
-
-function formatuj(tekst: string): string {
-  try { return JSON.stringify(JSON.parse(tekst), null, 1); } catch { return tekst; }
+  (window as unknown as { pdfogarniamAi: unknown }).pdfogarniamAi = { model, mowa, MODEL_TELEFONU, podpowiedzDyktowania };
 }

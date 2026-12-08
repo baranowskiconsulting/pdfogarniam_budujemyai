@@ -22,7 +22,11 @@ Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogar
 - **Poprawianie istniejącego tekstu** metodą „zakryj i wpisz” (stary fragment jest usuwany z pliku, nowy wpisany w to miejsce).
 - **Anonimizacja:** trwałe zaczernianie (także wzorce: PESEL, NIP, telefon, e-mail) i **OCR** skanów po polsku.
 - **Zamiana na PDF:** DOCX, XLSX, PPTX, Markdown; ODT przez LibreOffice; Dokumenty Google przez pobranie DOCX. Opcjonalnie „Popraw układ z AI”.
-- **Czat głosowy** z lokalnym modelem: polecenie → lista zmian do zatwierdzenia → „Zatwierdź” albo „Cofnij”.
+- **Edycja tekstu ręcznie:** zaznacz tekst → „Edytuj tekst” albo „Usuń tekst”; „Dodaj tekst” w dowolnym miejscu strony. Czcionka z dokumentu albo klasyczna z polskimi znakami (Arial, Times, Courier — Liberation).
+- **AI GO na zaznaczeniu:** zaznacz fragment → komentarz albo polecenie (pisane lub dyktowane) → „AI GO” → propozycja do poprawienia → „Zastosuj”.
+- **Czat z dokumentem** (ikona 💬): pytania, wyciąganie danych, podsumowania; model odpowiada tylko na podstawie pliku.
+- **Dwa tryby AI:** lokalnie (Ollama na komputerze, Gemma 4 E4B na Androidzie) albo Claude z wyborem modelu (tylko komputer, z informacją RODO). Polecenia dla całego dokumentu tylko z Claude: lista zmian do zatwierdzenia → „Wykonaj zmiany” → „Cofnij” w razie potrzeby.
+- **Szkice w aplikacji** (zostają na urządzeniu) i **pobranie zmienionego pliku jako nowy PDF**.
 
 ## Systemy
 

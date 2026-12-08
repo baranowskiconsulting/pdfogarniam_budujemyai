@@ -2,6 +2,12 @@ import '@embedpdf/viewer';
 import './style.css';
 import { teksty } from './teksty';
 import { uruchomPanelAi } from './ai';
+import { uruchomCzat } from './czat';
+import { podlaczDokument, ustawPrzegladarke, type Przegladarka } from './dokument';
+import { wykonaj } from './polecenia';
+import { dodajTekstWDowolnymMiejscu, oknoAi, podlaczZaznaczenie, przechwyc, uruchomEdycje, zamienFragment } from './edycja';
+import { zapytajAi } from './silnik-ai';
+import { oknoSzkicow, zapiszSzkic } from './szkice';
 import { wybierzPdf, zapiszPdf, katalogZeSciezki, sluchajPlikowZSystemu, type OtwartyPlik } from './platforma';
 
 /** Rodzaje adnotacji, które traktujemy jako „komentarze” (usuwane przy „Zapisz bez komentarzy”).
@@ -36,6 +42,9 @@ const wybor = document.getElementById('wybierz-plik') as HTMLInputElement;
 const btnOtworz = document.getElementById('otworz') as HTMLButtonElement;
 const btnZapisz = document.getElementById('zapisz') as HTMLButtonElement;
 const btnZapiszBez = document.getElementById('zapisz-bez') as HTMLButtonElement;
+const btnSzkic = document.getElementById('zapisz-szkic') as HTMLButtonElement;
+const btnSzkice = document.getElementById('szkice') as HTMLButtonElement;
+const btnDodajTekst = document.getElementById('dodaj-tekst') as HTMLButtonElement;
 const nazwaPliku = document.getElementById('nazwa-pliku') as HTMLSpanElement;
 const status = document.getElementById('status') as HTMLElement;
 
@@ -43,26 +52,55 @@ let nazwa = 'dokument.pdf';
 let katalog: string | undefined; // folder otwartego pliku (okno aplikacji), domyślne miejsce zapisu
 let viewer: Viewer | undefined;
 let nazwaWybranego: string | null = null; // nazwa pliku z naszego okna wyboru (bajty nie niosą nazwy)
+let szkicId: number | undefined; // otwarty dokument pochodzi ze szkicu: „Zapisz szkic” nadpisuje ten sam
+/** Nazwa, folder i szkic każdego otwartego dokumentu (przeglądarka ma karty: zapis dotyczy aktywnej). */
+const plikiDokumentow = new Map<string, { nazwa: string; katalog?: string; szkicId?: number }>();
 
-el.config = { locale: 'pl', theme: { accent: '#e8590c' } };
+/** Czcionki z polskimi znakami (Liberation, licencja SIL OFL): odpowiedniki Arial, Times New Roman i Courier.
+ *  Standardowe czcionki PDF (Helvetica, Times, Courier) nie mają ą, ę, ż — tekst wychodził w kwadratach. */
+const czcionka = (plik: string) => new URL(`/czcionki/${plik}`, location.href).href;
+el.config = {
+  locale: 'pl',
+  theme: { accent: '#e8590c' },
+  fonts: [
+    { key: 'liberation-sans', url: czcionka('LiberationSans-Regular.ttf'), label: 'Arial (Liberation Sans)' },
+    { key: 'liberation-sans-bold', url: czcionka('LiberationSans-Bold.ttf'), weight: 700, label: 'Arial pogrubiony (Liberation Sans)' },
+    { key: 'liberation-serif', url: czcionka('LiberationSerif-Regular.ttf'), label: 'Times New Roman (Liberation Serif)' },
+    { key: 'liberation-serif-bold', url: czcionka('LiberationSerif-Bold.ttf'), weight: 700, label: 'Times pogrubiony (Liberation Serif)' },
+    { key: 'liberation-mono', url: czcionka('LiberationMono-Regular.ttf'), label: 'Courier (Liberation Mono)' },
+  ],
+  // brakujące litery (np. „ż” w okrojonej czcionce z dokumentu) silnik weźmie z Liberation Sans
+  engine: { fallbackFonts: [{ key: 'liberation-sans-zapas', url: czcionka('LiberationSans-Regular.ttf') }] },
+};
 
-uruchomPanelAi(() => {
-  // liczba stron otwartego dokumentu (dla modelu: „ostatnia strona”, strony spoza dokumentu)
-  const id = viewer?.documents.getActiveId();
-  const dok = id ? (viewer?.documents as unknown as { get(id: string): { document?: { pageCount?: number }; pageCount?: number } | null }).get(id) : null;
-  return dok?.document?.pageCount ?? dok?.pageCount ?? 1;
-});
+uruchomPanelAi({
+  zapisz: (bez) => zapisz(bez),
+  zapiszStrony: async (bajty, strony) => {
+    const z = await zapiszPdf(bajty, dopisek(nazwa, `strony-${strony.join('-')}`), katalog);
+    if (z) ustawStatus(teksty.zapisano(z));
+  },
+  wybierzPdfDoScalenia: async () => (await wybierzPdf(wybor))?.bajty ?? null,
+}, ustawStatus);
+uruchomCzat();
 
 el.addEventListener('epdf:ready', (e) => {
   viewer = (e as CustomEvent<{ viewer: Viewer }>).detail?.viewer ?? el.viewer;
+  if (!viewer) return;
+  const przegl = viewer as unknown as Przegladarka;
+  ustawPrzegladarke(przegl);
+  uruchomEdycje(ustawStatus);
   // pliki od systemu dopiero gdy przeglądarka PDF jest gotowa
   sluchajPlikowZSystemu((p) => otworzPlik(p)).catch((err) => {
     console.error(err);
     ustawStatus(teksty.bladOtwarcia(err));
   });
   // do testów w przeglądarce
-  (window as unknown as { pdfogarniam: unknown }).pdfogarniam = { viewer, kopiaBezKomentarzy };
+  (window as unknown as { pdfogarniam: unknown }).pdfogarniam = { viewer, kopiaBezKomentarzy, przechwyc, zamienFragment, wykonaj, oknoAi, zapytajAi };
   viewer?.documents.onOpened(({ documentId }) => {
+    // zdarzenia zaznaczenia i zmian (w tym włączenie zaczerniania) dla tego dokumentu
+    queueMicrotask(() => {
+      try { podlaczDokument(documentId, podlaczZaznaczenie); } catch (err) { console.error(err); }
+    });
     // plik mógł przyjść z przycisku, przeciągnięcia albo menu przeglądarki: nazwa zawsze z dokumentu
     const dokumenty = viewer?.documents as unknown as {
       get(id: string): { name?: string } | null;
@@ -80,17 +118,39 @@ el.addEventListener('epdf:ready', (e) => {
     nazwaPliku.textContent = nazwa;
     btnZapisz.disabled = false;
     btnZapiszBez.disabled = false;
-    ustawStatus(teksty.otwarto(nazwa));
+    btnSzkic.disabled = false;
+    btnDodajTekst.disabled = false;
+    szkicId = szkicIdOtwierany;
+    szkicIdOtwierany = undefined;
+    plikiDokumentow.set(documentId, { nazwa, katalog, szkicId });
+    ustawStatus(szkicId !== undefined ? `Otwarto szkic: ${nazwa}. Zapisz szkic nadpisze ten szkic.` : teksty.otwarto(nazwa));
+  });
+  // przełączenie karty dokumentu: nazwa, folder i szkic aktywnego dokumentu
+  (viewer?.documents as unknown as { onActiveChanged?(fn: () => void): unknown }).onActiveChanged?.(() => {
+    const id = viewer?.documents.getActiveId();
+    const p = id ? plikiDokumentow.get(id) : undefined;
+    if (!p) return;
+    ({ nazwa, katalog, szkicId } = p);
+    nazwaPliku.textContent = nazwa;
   });
 });
 
-async function otworzPlik(plik: OtwartyPlik): Promise<void> {
+let szkicIdOtwierany: number | undefined;
+
+async function otworzPlik(plik: OtwartyPlik, zeSzkicu?: number): Promise<void> {
+  szkicIdOtwierany = zeSzkicu;
   nazwa = plik.nazwa;
   nazwaWybranego = plik.nazwa;
   katalog = katalogZeSciezki(plik.sciezka);
   nazwaPliku.textContent = plik.nazwa;
-  if (viewer) await viewer.documents.open({ kind: 'bytes', bytes: plik.bajty });
-  else el.src = plik.bajty;
+  try {
+    if (viewer) await viewer.documents.open({ kind: 'bytes', bytes: plik.bajty });
+    else el.src = plik.bajty;
+  } catch (err) {
+    szkicIdOtwierany = undefined; // inaczej następny plik dostałby numer tego szkicu
+    nazwaWybranego = null;
+    throw err;
+  }
 }
 
 btnOtworz.addEventListener('click', async () => {
@@ -104,6 +164,30 @@ btnOtworz.addEventListener('click', async () => {
 });
 
 btnZapisz.addEventListener('click', () => void zapisz(false));
+btnDodajTekst.addEventListener('click', () => dodajTekstWDowolnymMiejscu());
+btnSzkice.addEventListener('click', () => void oknoSzkicow(async (s) => {
+  try {
+    await otworzPlik({ nazwa: s.nazwa, bajty: new Uint8Array(s.bajty) } as OtwartyPlik, s.id);
+  } catch (err) {
+    console.error(err);
+    ustawStatus(teksty.bladOtwarcia(err));
+  }
+}));
+btnSzkic.addEventListener('click', async () => {
+  const id = viewer?.documents.getActiveId();
+  if (!viewer || !id) return;
+  try {
+    const bajty = new Uint8Array(await viewer.documents.download(id));
+    const p = plikiDokumentow.get(id) ?? { nazwa };
+    p.szkicId = await zapiszSzkic(p.nazwa, bajty, p.szkicId);
+    plikiDokumentow.set(id, p);
+    szkicId = p.szkicId;
+    ustawStatus(`Szkic zapisany w aplikacji (${nazwa}). Otworzysz go przyciskiem „Szkice”.`);
+  } catch (err) {
+    console.error(err);
+    ustawStatus(`Nie udało się zapisać szkicu. ${teksty.bladZapisu(err)}`);
+  }
+});
 btnZapiszBez.addEventListener('click', () => void zapisz(true));
 
 async function zapisz(bezKomentarzy: boolean): Promise<void> {

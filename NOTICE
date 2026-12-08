@@ -14,3 +14,7 @@ each under its own license (the list is completed as components are added):
 Optional programs installed separately by the user and NOT distributed
 with this product: Ollama (MIT), LibreOffice (MPL-2.0). AI models
 downloaded on request are subject to their own licenses (see docs/modele.md).
+
+Fonts bundled in app/public/czcionki (Liberation Sans, Serif and Mono 2.1.5)
+are licensed under the SIL Open Font License 1.1
+(app/public/czcionki/LICENSE-Liberation-OFL.txt).

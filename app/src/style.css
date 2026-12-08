@@ -71,7 +71,8 @@ html, body { margin: 0; height: 100%; }
 .przycisk:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
 .przycisk:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.przegladarka { flex: 1; min-height: 0; }
+.srodek { flex: 1; min-height: 0; display: flex; position: relative; }
+.przegladarka { flex: 1; min-width: 0; min-height: 0; }
 
 .stopka {
   padding: 6px 12px;
@@ -128,3 +129,107 @@ html, body { margin: 0; height: 100%; }
   background: var(--tlo);
   border-radius: 8px;
 }
+
+/* ---------- przyciski nagłówka: ikona + podpis (na wąskim ekranie sama ikona) ---------- */
+.przyciski { align-items: center; }
+.przyciski .ik { margin-right: 6px; }
+.przyciski .kr { display: none; }
+.odstep { width: 1px; align-self: stretch; background: var(--linia); margin: 0 2px; }
+.przycisk.akcent { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.przycisk.akcent:hover:not(:disabled) { background: #c94a06; color: #fff; }
+.przycisk.ostrzezenie { border-color: #d4a017; box-shadow: inset 0 -3px 0 #f2c94c; }
+@media (max-width: 1100px) {
+  .przyciski .et { display: none; }
+  .przyciski .ik { margin-right: 0; }
+  .przyciski .przycisk { min-width: 40px; }
+}
+@media (max-width: 640px) {
+  .pasek { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+  .przyciski { width: 100%; justify-content: space-between; gap: 4px; flex-wrap: nowrap; }
+  .przyciski .przycisk { padding: 5px 2px 4px; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .przyciski .kr { display: block; font-size: 10px; font-weight: 500; white-space: nowrap; color: var(--tekst-2); }
+  .odstep { display: none; }
+}
+
+/* ---------- wspólne ---------- */
+.info { margin: 0; color: var(--tekst-2); font-size: 13px; }
+.info.ostrzezenie, .ostrzezenie.info { color: #a06c00; }
+.wiersz { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.wiersz.koniec { justify-content: flex-end; }
+.etykieta { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tekst-2); }
+.okno textarea, .okno select, .okno input, .czat textarea, .ai select {
+  font: inherit; font-size: 16px; color: var(--tekst); background: var(--tlo);
+  border: 1px solid var(--linia); border-radius: 8px; padding: 8px;
+}
+.okno textarea, .czat textarea { width: 100%; resize: vertical; }
+
+/* ---------- okno (arkusz) ---------- */
+.okno-tlo {
+  position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / 0.35);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.okno {
+  width: min(560px, 100%); max-height: 90dvh; overflow: auto;
+  background: var(--karta); color: var(--tekst); border-radius: 14px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.3); padding: 14px 16px;
+}
+.okno-naglowek { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.okno-tresc { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.okno-tresc > * { flex-shrink: 0; }
+.cytat { margin: 0; padding: 8px 10px; background: var(--tlo); border-left: 3px solid var(--akcent); border-radius: 6px; font-size: 14px; }
+@media (max-width: 640px) {
+  .okno-tlo { align-items: flex-end; padding: 0; }
+  .okno { border-radius: 14px 14px 0 0; max-height: 88dvh; }
+}
+
+/* ---------- pasek zaznaczenia ---------- */
+.zaznaczenie {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  padding: 8px 12px; background: var(--akcent-tlo); border-top: 1px solid var(--akcent);
+}
+.zaznaczenie[hidden] { display: none; }
+.zaznaczenie-tekst { flex: 1; min-width: 160px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zaznaczenie-przyciski { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- czat ---------- */
+.czat {
+  width: 380px; flex-shrink: 0; display: flex; flex-direction: column;
+  background: var(--karta); border-left: 1px solid var(--linia);
+}
+.czat[hidden] { display: none; }
+.czat-naglowek { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--linia); }
+.czat-naglowek .info { font-size: 12px; }
+.czat-lista { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.dymek { max-width: 92%; padding: 8px 11px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.45; }
+.dymek.ja { align-self: flex-end; background: var(--akcent); color: #fff; border-bottom-right-radius: 4px; }
+.dymek.ai { align-self: flex-start; background: var(--tlo); border-bottom-left-radius: 4px; }
+.dopisek { margin-top: 4px; font-size: 11px; color: var(--tekst-2); }
+.czat-podpowiedzi { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 8px; }
+.czat-pole { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--linia); }
+.czat-pole .wiersz { justify-content: flex-end; }
+@media (max-width: 640px) {
+  .czat {
+    position: absolute; inset: auto 0 0 0; width: auto; height: 75dvh; z-index: 20;
+    border-left: 0; border-top: 1px solid var(--linia); border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 30px rgb(0 0 0 / 0.25);
+  }
+}
+
+/* ---------- panel AI ---------- */
+.ai-tryb { border: 1px solid var(--linia); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.ai-tryb legend { padding: 0 4px; font-weight: 600; }
+.ai section { display: flex; flex-direction: column; gap: 8px; }
+.ai section[hidden] { display: none; }
+.ai-rodo { padding: 8px 10px; border-radius: 8px; background: #fff6d6; color: #5c4500; font-size: 13px; border: 1px solid #f2c94c; }
+.ai textarea { font: inherit; font-size: 16px; color: var(--tekst); background: var(--tlo); border: 1px solid var(--linia); border-radius: 8px; padding: 8px; width: 100%; min-height: 5em; resize: vertical; }
+.ai-wynik ol, .ai-wynik ul { margin: 4px 0; padding-left: 20px; }
+.ai-wynik p { margin: 4px 0; }
+.ai-pytanie { font-weight: 600; }
+.ai-blad { color: #b42318; }
+.ai-testy summary { cursor: pointer; color: var(--tekst-2); }
+.ai-pomiar { white-space: pre-wrap; font-size: 13px; }
+
+/* ---------- szkice ---------- */
+.szkice-lista { display: flex; flex-direction: column; gap: 8px; }
+.szkic { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 10px; background: var(--tlo); border-radius: 10px; flex-wrap: wrap; }
+.ai-wynik { white-space: normal; }

@@ -24,8 +24,12 @@ Wyniki: pierwszy pomiar 2026-12-07, zestaw v0 (100 poleceń), RTX 5060 Ti; w naw
 
 | Model | Rozmiar | Telefon |
 |---|---|---|
-| Gemma 4 E2B | 2,6 GB | 6–8 GB RAM; na komputerze (Ollama, ten sam model w Q4) 76% (67–83%) ze schematem, 0% bez schematu |
-| Gemma 4 E4B | 3,7 GB | 8 GB RAM i więcej |
+| Gemma 4 E4B (**jedyny w aplikacji**, decyzja Daniela 2026-12-08) | 3,7 GB | S24, GPU, schemat v1: **95% (88,8–97,8)**, 4,2 s/polecenie, typy 97/100, 1 fałszywa zmiana niszcząca |
+| Gemma 4 E2B (usunięty z aplikacji) | 2,6 GB | S24, GPU, schemat v1: 76% (66,8–83,3), 2,2 s, 10 fałszywych zmian niszczących; schemat v0: 72% |
+
+Pomiar S24 z 2026-12-08: `testy/wyniki/odpowiedzi-s24-gpu-e4b-v1-2026-12-08.jsonl` i `…-e2b-v1-…`. E4B ze ścisłym schematem v1 poprawił się z 71% do 95% (zniknęło zmyślone pole „pola”). Na telefonie zostaje tylko E4B.
+
+**Jak AI jest używane w aplikacji (od 2026-12-08):** modele lokalne (Ollama na komputerze, E4B na telefonie) dostają tylko dwa zadania: „AI GO” na zaznaczonym fragmencie (schemat `{nowy_tekst}`) i czat z dokumentem (odpowiedzi tylko z treści pliku, temperatura 0,1). Polecenia dla całego dokumentu (lista operacji v1) wykonuje tylko Claude (Claude Code na komputerze, z wyborem modelu); aplikacja pokazuje listę zmian, sprawdza numery stron i wykonuje ją dopiero po „Wykonaj zmiany”.
 
 ## iPhone (Safari)
 

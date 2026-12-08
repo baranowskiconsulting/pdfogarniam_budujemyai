@@ -1,3 +1,5 @@
+mod ai;
+
 use std::sync::Mutex;
 
 use tauri::{AppHandle, Emitter, Manager};
@@ -212,7 +214,16 @@ pub fn run() {
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
     .manage(OczekujacePliki::default())
-    .invoke_handler(tauri::generate_handler![oczekujace_pliki, wczytaj_oczekujacy, nazwa_pliku, natywne])
+    .invoke_handler(tauri::generate_handler![
+      oczekujace_pliki,
+      wczytaj_oczekujacy,
+      nazwa_pliku,
+      natywne,
+      ai::ai_lokalne_modele,
+      ai::ai_lokalne,
+      ai::ai_claude_stan,
+      ai::ai_claude
+    ])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

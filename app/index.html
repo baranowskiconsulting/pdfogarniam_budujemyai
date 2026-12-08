@@ -12,15 +12,24 @@
         <span class="marka">pdf<strong>ogarniam</strong></span>
         <span class="plik" id="nazwa-pliku">Brak otwartego pliku</span>
         <div class="przyciski">
-          <button type="button" class="przycisk" id="otworz">Otwórz PDF</button>
+          <button type="button" class="przycisk" id="otworz" title="Otwórz PDF"><span class="ik">📂</span><span class="et">Otwórz</span><span class="kr">Otwórz</span></button>
           <input type="file" id="wybierz-plik" accept="application/pdf,.pdf" hidden />
-          <button type="button" class="przycisk" id="zapisz" disabled>Zapisz</button>
-          <button type="button" class="przycisk" id="zapisz-bez" disabled>Zapisz bez komentarzy</button>
-          <button type="button" class="przycisk" id="ai-przelacz">AI</button>
+          <button type="button" class="przycisk" id="szkice" title="Szkice zapisane w aplikacji"><span class="ik">🗂</span><span class="et">Szkice</span><span class="kr">Szkice</span></button>
+          <button type="button" class="przycisk" id="zapisz-szkic" disabled title="Zapisz szkic w aplikacji"><span class="ik">💾</span><span class="et">Zapisz szkic</span><span class="kr">Szkic</span></button>
+          <button type="button" class="przycisk" id="zapisz" disabled title="Pobierz jako nowy plik PDF"><span class="ik">⬇</span><span class="et">Pobierz PDF</span><span class="kr">Pobierz</span></button>
+          <button type="button" class="przycisk" id="zapisz-bez" disabled title="Pobierz PDF bez komentarzy"><span class="ik">⬇✕</span><span class="et">Bez komentarzy</span><span class="kr">Bez kom.</span></button>
+          <span class="odstep"></span>
+          <button type="button" class="przycisk" id="dodaj-tekst" disabled title="Dodaj tekst w dowolnym miejscu strony"><span class="ik">T+</span><span class="et">Dodaj tekst</span><span class="kr">Tekst</span></button>
+          <button type="button" class="przycisk" id="czat-przelacz" title="Czat z dokumentem"><span class="ik">💬</span><span class="et">Czat</span><span class="kr">Czat</span></button>
+          <button type="button" class="przycisk" id="ai-przelacz" title="Ustawienia AI"><span class="ik">⚙</span><span class="et">AI</span><span class="kr">AI</span></button>
         </div>
       </header>
-      <section class="ai" id="ai" hidden aria-label="Lokalne AI"></section>
-      <embedpdf-viewer id="przegladarka" class="przegladarka"></embedpdf-viewer>
+      <section class="ai" id="ai" hidden aria-label="Ustawienia AI"></section>
+      <div class="srodek">
+        <embedpdf-viewer id="przegladarka" class="przegladarka"></embedpdf-viewer>
+        <aside class="czat" id="czat" hidden aria-label="Czat z dokumentem"></aside>
+      </div>
+      <div class="zaznaczenie" id="zaznaczenie" hidden></div>
       <footer class="stopka" id="status" role="status" aria-live="polite">
         Dokument zostaje na Twoim urządzeniu. Aplikacja niczego nie wysyła.
       </footer>
