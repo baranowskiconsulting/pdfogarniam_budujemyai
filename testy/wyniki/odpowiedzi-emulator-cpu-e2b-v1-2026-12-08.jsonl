@@ -6,3 +6,95 @@
 {"id":"s06","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [2, 5, 9]}]}","sekundy":5.4389265}
 {"id":"s07","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [1], \"kat\": 90}]}","sekundy":6.2139928}
 {"id":"s08","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [2], \"kat\": 270}]}","sekundy":5.4182532}
+{"id":"s09","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [1, 2, 3, 4], \"kat\": 180}]}","sekundy":6.6204978}
+{"id":"s10","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": \n[4], \"kat\": 90}]}","sekundy":7.3223161}
+{"id":"s11","odpowiedz":"{\"operacje\": [{\"typ\": \"przenies_strony\", \"strony\": [7], \"przed_strona\": 1}]}","sekundy":7.687958}
+{"id":"s12","odpowiedz":"{\"operacje\": [{\"typ\": \"przenies_strony\", \"strony\": \n    [10], \n    \"przed_strona\": 1}]}","sekundy":10.0019189}
+{"id":"s13","odpowiedz":"{\"operacje\": [{\"typ\": \"przenies_strony\", \"strony\": [2], \"przed_strona\": 10}]}","sekundy":8.848733}
+{"id":"s14","odpowiedz":"{\"operacje\": [{\"typ\": \"przenies_strony\", \"strony\": [8], \"przed_strona\": 3}]}","sekundy":4.9060926}
+{"id":"s15","odpowiedz":"{\"operacje\": [{\"typ\": \"wyodrebnij_strony\", \"strony\": [5, 8]}]}","sekundy":5.4826699}
+{"id":"s16","odpowiedz":"{\"operacje\": [{\"typ\": \"wyodrebnij_strony\", \"strony\": [1]}]}","sekundy":5.2312775}
+{"id":"s17","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n    [2]}, {\"typ\": \"obroc_strony\", \"strony\": \n    [1], \"kat\": 90}]}","sekundy":6.0174357}
+{"id":"s18","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [2, 4, 6, 8]}]}","sekundy":5.1059673}
+{"id":"s19","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [2, 3], \"kat\": 180}]}","sekundy":4.2805092}
+{"id":"s20","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [10, 11, 12, 13, 14, 15]}]}","sekundy":4.5122637}
+{"id":"s21","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n[2]}]}","sekundy":3.9507682}
+{"id":"s22","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [7]}]}","sekundy":3.7329332}
+{"id":"s23","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": \n    [5], \"kat\": 270}, {\"typ\": \"usun_strony\", \"strony\": [6]}]}","sekundy":4.7258346}
+{"id":"s24","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [4, 5, 6, 7, 8]}]}","sekundy":4.2199334}
+{"id":"s25","odpowiedz":"{\"operacje\": [{\"typ\": \"wyodrebnij_strony\", \"strony\": [11, 20]}]}","sekundy":4.1519477}
+{"id":"s26","odpowiedz":"{\"operacje\": [{\"typ\": \"przenies_strony\", \"strony\": [1], \"przed_strona\": 6}]}","sekundy":4.1296551}
+{"id":"s27","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n    [9]}]}","sekundy":3.824596}
+{"id":"s28","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [1, 2, 3, 4], \"kat\": 90}]}","sekundy":4.2437877}
+{"id":"s29","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \t\t\t[4]}]}","sekundy":3.9379985}
+{"id":"s30","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": [3, 4, 5, 8]}]}","sekundy":3.9969929}
+{"id":"k01","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_komentarz\", \"strona\": 2, \"tekst\": \"sprawdzić kwotę\"}]}","sekundy":4.2398061}
+{"id":"k02","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_tekst\", \"strona\": 1, \"tekst\": \"zadzwonić do klienta w piątek\", \"pozycja\": \"gora\"}]}","sekundy":4.8456347}
+{"id":"k03","odpowiedz":"{\"operacje\": [{\"typ\": \"zakresl\", \"fraza\": \"termin płatności\"}]}","sekundy":3.9819039}
+{"id":"k04","odpowiedz":"{\"operacje\": [{\"typ\": \"zakresl\", \"fraza\": \"kara umowna\"}]}","sekundy":3.9350281}
+{"id":"k05","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_tekst\", \"strona\": 1, \"tekst\": \"Kopia dla klienta\", \"pozycja\": \"dol\"}]}","sekundy":4.4084688}
+{"id":"k06","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_tekst\", \"strona\": 3, \"tekst\": \"WERSJA ROBOCZA\", \"pozycja\": \"gora\"}]}","sekundy":4.5145394}
+{"id":"k07","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_podpis\", \"strona\": 2}]}","sekundy":3.9757037}
+{"id":"k08","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_podpis\", \"strona\": 4}]}","sekundy":3.7366456}
+{"id":"k09","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_komentarze\"}]}","sekundy":3.5878823}
+{"id":"k10","odpowiedz":"{\"operacje\": [{\"typ\": \"zapisz\", \"bez_komentarzy\": true}]}","sekundy":3.8333944}
+{"id":"k11","odpowiedz":"{\"operacje\": [{\"typ\": \"zapisz\", \"bez_komentarzy\": true}]}","sekundy":3.7249465}
+{"id":"k12","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_komentarz\", \"strona\": 3, \"tekst\": \"brakuje załącznika\"}]}","sekundy":4.1860757}
+{"id":"k13","odpowiedz":"{\"operacje\": [{\"typ\": \"zakresl\", \"fraza\": \"Kowalski\"}]}","sekundy":3.7692779}
+{"id":"k14","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_tekst\", \"strona\": 2, \"tekst\": \"Załącznik nr 1\", \"pozycja\": \"gora\"}]}","sekundy":4.6150245}
+{"id":"k15","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_komentarz\", \"strona\": 1, \"tekst\": \"do akceptacji przez zarząd\"}]}","sekundy":4.3052564}
+{"id":"k16","odpowiedz":"{\"operacje\": [{\"typ\": \"rozpoznaj_tekst\"}]}","sekundy":3.5882292}
+{"id":"k17","odpowiedz":"{\"operacje\": [{\"typ\": \"rozpoznaj_tekst\"}]}","sekundy":3.4950559}
+{"id":"k18","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_komentarze\"}]}","sekundy":3.4968335}
+{"id":"k19","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_podpis\", \"strona\": 1}, {\"typ\": \"zapisz\", \"bez_komentarzy\": true}]}","sekundy":4.2118667}
+{"id":"k20","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_komentarz\", \"strona\": 5, \"tekst\": \"uwaga, nieaktualne dane\"}]}","sekundy":4.155853}
+{"id":"z01","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}]}","sekundy":3.9134756}
+{"id":"z02","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}]}","sekundy":3.8012956}
+{"id":"z03","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"telefon\"}]}","sekundy":3.8269656}
+{"id":"z04","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_fraze\", \"fraza\": \"email\"}]}","sekundy":3.7310727}
+{"id":"z05","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"NIP\"}]}","sekundy":3.7271873}
+{"id":"z06","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"IBAN\"}]}","sekundy":3.7337463}
+{"id":"z07","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_fraze\", \"fraza\": \"Nowak\"}]}","sekundy":3.7143385}
+{"id":"z08","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"12 500 zł\", \"nowy_tekst\": \"Zamaż kwotę 12 500 zł\"}]}","sekundy":6.0471458}
+{"id":"z09","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}, {\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"telefon\"}]}","sekundy":4.8136154}
+{"id":"z10","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"email\"}]}","sekundy":4.4856488}
+{"id":"z11","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_fraze\", \"fraza\": \"Budex sp. z o.o.\"}]}","sekundy":4.6070312}
+{"id":"z12","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}]}","sekundy":4.3766432}
+{"id":"z13","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}, {\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"email\"}, {\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"IBAN\"}]}","sekundy":6.1190027}
+{"id":"z14","odpowiedz":"{\"operacje\": [{\"typ\": \"zakresl\", \"fraza\": \"Kwiatowa 5\"}]}","sekundy":4.2922898}
+{"id":"z15","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_fraze\", \"fraza\": \"Jan Kowalski\"}]}","sekundy":4.3423882}
+{"id":"t01","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"2025\", \"nowy_tekst\": \"2026\"}]}","sekundy":4.7695215}
+{"id":"t02","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"umowa zlecenia\", \"nowy_tekst\": \"umowa zlecenie\"}]}","sekundy":5.240319}
+{"id":"t03","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"Kowalski\", \"nowy_tekst\": \"Nowak\"}]}","sekundy":5.0540192}
+{"id":"t04","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"1000 zł\", \"nowy_tekst\": \"1200 zł\"}]}","sekundy":4.9529188}
+{"id":"t05","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"Warszawa\", \"nowy_tekst\": \"Kraków\"}]}","sekundy":4.7713602}
+{"id":"t06","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"15.01.2026\", \"nowy_tekst\": \"20.01.2026\"}]}","sekundy":5.302984}
+{"id":"t07","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"Szanowny Panie\", \"nowy_tekst\": \"Szanowna Pani\"}]}","sekundy":5.0237519}
+{"id":"t08","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"netto\", \"nowy_tekst\": \"brutto\"}]}","sekundy":4.7417164}
+{"id":"m01","odpowiedz":"{\"operacje\": [{\"typ\": \"scal_z_plikiem\", \"plik\": \"faktura.pdf\"}]}","sekundy":4.2108783}
+{"id":"m02","odpowiedz":"{\"operacje\": [{\"typ\": \"scal_z_plikiem\", \"plik\": \"anek.pdf\"}]}","sekundy":3.940119}
+{"id":"m03","odpowiedz":"{\"operacje\": [{\"typ\": \"scal_z_plikiem\", \"plik\": \"regulamin.pdf\"}, {\"typ\": \"zapisz\", \"bez_komentarzy\": true}]}","sekundy":4.4604688}
+{"id":"m04","odpowiedz":"{\"operacje\": [{\"typ\": \"scal_z_plikiem\", \"plik\": \"zalacznik1.pdf\"}]}","sekundy":3.9874512}
+{"id":"m05","odpowiedz":"{\"operacje\": [{\"typ\": \"wyodrebnij_strony\", \"strony\": [1, 2]}]}","sekundy":3.9887051}
+{"id":"m06","odpowiedz":"{\"operacje\": [{\"typ\": \"wyodrebnij_strony\", \"strony\": [1, 2, 3]}]}","sekundy":4.1449234}
+{"id":"m07","odpowiedz":"{\"operacje\": [{\"typ\": \"zapisz\", \"bez_komentarzy\": true}]}","sekundy":3.7820936}
+{"id":"m08","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_komentarze\"}, {\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}, {\"typ\": \"zapisz\", \"bez_komentarzy\": true}]}","sekundy":4.7617982}
+{"id":"m09","odpowiedz":"{\"operacje\": [{\"typ\": \"wyodrebnij_strony\", \"strony\": [9, 10]}]}","sekundy":4.0413308}
+{"id":"m10","odpowiedz":"{\"operacje\": [{\"typ\": \"scal_z_plikiem\", \"plik\": \"umowa_skan.pdf\"}, {\"typ\": \"rozpoznaj_tekst\"}]}","sekundy":4.2854273}
+{"id":"d01","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n    [\n        1\n    ]\n}]}","sekundy":3.8275877}
+{"id":"d02","odpowiedz":"{\"operacje\": [{\"typ\": \"dopytaj\", \"pytanie\": \"Proszę podać bardziej szczegółowe polecenie, co dokładnie ma zostać poprawione w dokumencie?\"}]}","sekundy":4.4472457}
+{"id":"d03","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": [1, 2, 3, 4, 5, 6], \"kat\": 90}]}","sekundy":4.2774723}
+{"id":"d04","odpowiedz":"{\"operacje\": []}","sekundy":3.335897}
+{"id":"d05","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n    [15]}]}","sekundy":3.9536549}
+{"id":"d06","odpowiedz":"{\"operacje\": [{\"typ\": \"zamien_tekst\", \"fraza\": \"nazwisko\", \"nowy_tekst\": \"\"}]}","sekundy":4.3526332}
+{"id":"d07","odpowiedz":"{\"operacje\": [{\"typ\": \"dopytaj\", \"pytanie\": \"Nie jestem w stanie wysłać pliku mailem.\"}]}","sekundy":4.3925391}
+{"id":"w01","odpowiedz":"{\"operacje\": [{\"typ\": \"zakresl\", \"fraza\": \"umowa\"}]}","sekundy":4.1085471}
+{"id":"w02","odpowiedz":"{\"operacje\": [{\"typ\": \"dodaj_komentarz\", \"strona\": 1, \"tekst\": \"OK\"}]}","sekundy":4.32603}
+{"id":"w03","odpowiedz":"{\"operacje\": [{\"typ\": \"obroc_strony\", \"strony\": \n    [2], \n    \"kat\": 90}]}","sekundy":4.2011935}
+{"id":"w04","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}]}","sekundy":4.2578734}
+{"id":"w05","odpowiedz":"{\"operacje\": [{\"typ\": \"zapisz\", \"bez_komentarzy\": true}]}","sekundy":4.0177802}
+{"id":"w06","odpowiedz":"{\"operacje\": [{\"typ\": \"usun_strony\", \"strony\": \n    [\n        5\n    ]\n}]}","sekundy":3.9448306}
+{"id":"w07","odpowiedz":"{\"operacje\": [{\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"PESEL\"}, {\"typ\": \"zaczernij_wzorzec\", \"wzorzec\": \"NIP\"}]}","sekundy":4.8422446}
+{"id":"w08","odpowiedz":"{\"operacje\": [{\"typ\": \"rozpoznaj_tekst\"}]}","sekundy":3.5756489}
+{"id":"w09","odpowiedz":"{\"operacje\": [{\"typ\": \"przenies_strony\", \"strony\": [3], \"przed_strona\": 1}]}","sekundy":4.1073334}
+{"id":"w10","odpowiedz":"{\"operacje\": [{\"typ\": \"zakresl\", \"fraza\": \"Termin płatności: 14 dni.\"}]}","sekundy":3.9432193}
