@@ -4,7 +4,7 @@
  */
 import { budzetZnakow, zapytajAi } from './silnik-ai';
 import { aktywnyId, tekstDokumentu } from './dokument';
-import { dyktuj, podpowiedzDyktowania } from './mowa';
+import { dyktuj, podpowiedzDyktowania, przerwijDyktowanie } from './mowa';
 import { escHtml, opisBledu } from './okno';
 import { opisModelu, ustawienia, zmianyUstawien } from './ustawienia';
 
@@ -71,10 +71,10 @@ export function uruchomCzat(): void {
     panel.hidden = !panel.hidden;
     if (!panel.hidden) { odswiezKto(); pole.focus(); }
   });
-  q('zamknij').addEventListener('click', () => { panel.hidden = true; });
+  q('zamknij').addEventListener('click', () => { panel.hidden = true; przerwijDyktowanie(); });
   q('wyczysc').addEventListener('click', () => { historia = []; rysuj(); });
   q('dyktuj').addEventListener('click', async () => {
-    try { await dyktuj(pole, (t) => { kto.textContent = t; }); } catch (e) { kto.textContent = `Dyktowanie: ${opisBledu(e)}`; }
+    try { await dyktuj(pole, (t) => { kto.textContent = t; }, q<HTMLButtonElement>('dyktuj')); } catch (e) { kto.textContent = `Dyktowanie: ${opisBledu(e)}`; }
   });
   pole.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !/Android/i.test(navigator.userAgent)) { e.preventDefault(); void wyslij(); }

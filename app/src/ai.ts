@@ -10,7 +10,7 @@ import zestawJsonl from '../../testy/polecenia/zestaw-v0.jsonl?raw';
 import { wTauri, zapiszPlik } from './platforma';
 import { czytajJson, modeleOllamy, stanClaude, zapytajAi } from './silnik-ai';
 import { aktywnyId, liczbaStron, wersja } from './dokument';
-import { dyktuj, podpowiedzDyktowania } from './mowa';
+import { dyktuj, podpowiedzDyktowania, pobierzMoweKomputera, stanMowyKomputera } from './mowa';
 import { escHtml, opisBledu, otworzOkno } from './okno';
 import { czyNiszczaca, opisOperacji, problemy, wykonaj, type Narzedzia, type Operacja } from './polecenia';
 import {
@@ -71,6 +71,12 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
       <label><input type="radio" name="tryb" value="lokalnie"> <strong>Lokalnie</strong> — model na tym urządzeniu, nic nie wychodzi z ${naAndroidzie ? 'telefonu' : 'komputera'}</label>
       <label><input type="radio" name="tryb" value="claude" ${naAndroidzie || !wTauri ? 'disabled' : ''}> <strong>Claude</strong> (Anthropic) — z wyborem modelu${naAndroidzie ? ' (tylko w aplikacji na komputer)' : ''}</label>
     </fieldset>
+
+    ${!naAndroidzie && wTauri ? `
+    <div class="ai-wiersz">
+      <span><strong>Dyktowanie:</strong> <span class="ai-stan" data-a="stan-mowy-pc">…</span></span>
+      <button type="button" class="przycisk" data-a="pobierz-mowe-pc" hidden>Pobierz rozpoznawanie mowy (ok. 0,5 GB)</button>
+    </div>` : ''}
 
     <section data-a="sekcja-lokalnie">
       ${naAndroidzie ? `
@@ -149,7 +155,7 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
     if (panel.hidden) return;
     pokazTryb();
     if (naAndroidzie && wTauri) { void usunStaryModel().then(odswiezTelefon); void odswiezMowe(); }
-    else if (!naAndroidzie) { void odswiezOllame(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
+    else if (!naAndroidzie) { void odswiezOllame(); void odswiezMowePc(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
   });
   el('zamknij').addEventListener('click', () => { panel.hidden = true; });
 
@@ -167,7 +173,7 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
 
   const wynik = el<HTMLElement>('wynik');
   el('dyktuj').addEventListener('click', async () => {
-    try { await dyktuj(el<HTMLTextAreaElement>('polecenie'), (t) => { wynik.hidden = false; wynik.textContent = t; }); }
+    try { await dyktuj(el<HTMLTextAreaElement>('polecenie'), (t) => { wynik.hidden = false; wynik.textContent = t; }, el<HTMLButtonElement>('dyktuj')); }
     catch (e) { wynik.hidden = false; wynik.textContent = opisBledu(e); }
   });
   el('wyslij').addEventListener('click', async () => {
@@ -220,6 +226,26 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
       }
     };
   }
+
+  // ---------- mowa na komputerze (Whisper) ----------
+  let odswiezanieMowy: number | undefined;
+  async function odswiezMowePc(): Promise<void> {
+    const stan = panel.querySelector<HTMLElement>('[data-a="stan-mowy-pc"]');
+    const btn = panel.querySelector<HTMLButtonElement>('[data-a="pobierz-mowe-pc"]');
+    if (!stan || !btn) return;
+    const s = await stanMowyKomputera();
+    if (!s) { stan.textContent = 'niedostępne'; return; }
+    if (s.gotowe) stan.textContent = 'gotowe — Whisper na tym komputerze, nagrania nie wychodzą z komputera.';
+    else if (s.pobiera) stan.textContent = `pobieranie ${s.calosc ? Math.floor((100 * s.pobrano) / s.calosc) : 0}%…`;
+    else stan.textContent = `nie pobrane (do tego czasu Win+H — dyktowanie Windows, przez serwery Microsoftu).${s.blad ? ` Błąd: ${s.blad}` : ''}`;
+    btn.hidden = s.gotowe || s.pobiera;
+    if (s.pobiera) odswiezanieMowy ??= window.setInterval(() => void odswiezMowePc(), 1000);
+    else if (odswiezanieMowy) { clearInterval(odswiezanieMowy); odswiezanieMowy = undefined; }
+  }
+  panel.querySelector('[data-a="pobierz-mowe-pc"]')?.addEventListener('click', async () => {
+    try { await pobierzMoweKomputera(); } catch (e) { panel.querySelector('[data-a="stan-mowy-pc"]')!.textContent = opisBledu(e); }
+    void odswiezMowePc();
+  });
 
   // ---------- Ollama (komputer) ----------
   async function odswiezOllame(): Promise<void> {

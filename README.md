@@ -27,6 +27,7 @@ Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogar
 - **Czat z dokumentem** (ikona 💬): pytania, wyciąganie danych, podsumowania; model odpowiada tylko na podstawie pliku.
 - **Dwa tryby AI:** lokalnie (Ollama na komputerze, Gemma 4 E4B na Androidzie) albo Claude z wyborem modelu (tylko komputer, z informacją RODO). Polecenia dla całego dokumentu tylko z Claude: lista zmian do zatwierdzenia → „Wykonaj zmiany” → „Cofnij” w razie potrzeby.
 - **Szkice w aplikacji** (zostają na urządzeniu) i **pobranie zmienionego pliku jako nowy PDF**.
+- **Dyktowanie bez internetu:** na Androidzie systemowe rozpoznawanie mowy na telefonie, na komputerze Whisper (pobierany raz, ok. 0,5 GB).
 
 ## Systemy
 

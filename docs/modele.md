@@ -37,6 +37,8 @@ Safari zamyka strony powyżej ok. 1,5–3 GB pamięci. Zmieści się najwyżej m
 
 ## Mowa
 
+**Komputer (od 2026-12-08):** whisper.cpp (build `b5907`, `whisper-bin-x64.zip`, procesor) + model `ggml-small.bin` (488 MB), pobierane raz w ⚙ AI do `%APPDATA%\pl.pdfogarniam.app\whisper` tylko z dwóch stałych adresów (GitHub ggml-org, Hugging Face ggerganov), z kontrolą SHA-256. Nagranie: mikrofon → WAV 16 kHz mono w aplikacji → `whisper-cli -l pl` lokalnie. Próba: zdanie z głosu Windows „Paulina” rozpoznane dosłownie, 1,9–2,4 s. Wymaga Microsoft Visual C++ 2015–2022 x64 (aplikacja to sprawdza). Do czasu pobrania: Win+H (dyktowanie Windows, przez Microsoft — aplikacja to mówi).
+
 | Urządzenie | Rozwiązanie |
 |---|---|
 | Komputer mocny | Whisper large-v3-turbo (lokalnie) |

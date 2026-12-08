@@ -7,7 +7,7 @@
  */
 import { czytajJson, zapytajAi } from './silnik-ai';
 import { aktywnyId, oznaczZmiane, v, wersja, type Wtyczka } from './dokument';
-import { dyktuj, podpowiedzDyktowania } from './mowa';
+import { dyktuj, podpowiedzDyktowania, przerwijDyktowanie } from './mowa';
 import { escHtml, opisBledu, otworzOkno } from './okno';
 import { opisModelu, zmianyUstawien } from './ustawienia';
 
@@ -326,7 +326,7 @@ export function oknoAi(z: Zaznaczenie): void {
         <button type="button" class="przycisk" data-a="odrzuc">Odrzuć</button>
         <button type="button" class="przycisk akcent" data-a="zastosuj">Zastosuj w dokumencie</button>
       </div>
-    </div>`, { poZamknieciu: () => zmianyUstawien.removeEventListener('zmiana', kto) });
+    </div>`, { poZamknieciu: () => { zmianyUstawien.removeEventListener('zmiana', kto); przerwijDyktowanie(); } });
   const pole = o.q<HTMLTextAreaElement>('polecenie');
   const info = o.q<HTMLElement>('kto');
   const kto = () => { info.textContent = `AI: ${opisModelu()}. ${podpowiedzDyktowania()}`; };
@@ -335,7 +335,7 @@ export function oknoAi(z: Zaznaczenie): void {
   pole.focus();
 
   o.q('dyktuj').onclick = async () => {
-    try { await dyktuj(pole, (t) => { info.textContent = t; }); } catch (e) { info.textContent = `Dyktowanie: ${opisBledu(e)}`; }
+    try { await dyktuj(pole, (t) => { info.textContent = t; }, o.q<HTMLButtonElement>('dyktuj')); } catch (e) { info.textContent = `Dyktowanie: ${opisBledu(e)}`; }
   };
 
   o.q('komentarz').onclick = async () => {

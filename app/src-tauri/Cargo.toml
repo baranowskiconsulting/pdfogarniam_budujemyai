@@ -26,7 +26,10 @@ tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 
-# AI na komputerze (Ollama na 127.0.0.1 i Claude Code). Tylko zwykły HTTP do localhost: bez TLS.
+# AI na komputerze (Ollama na 127.0.0.1 i Claude Code) i rozpoznawanie mowy (whisper.cpp).
+# TLS (rustls) tylko do jednorazowego pobrania whispera i modelu ze stałych adresów https.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-reqwest = { version = "0.13", default-features = false, features = ["json"] }
-tokio = { version = "1", features = ["process", "io-util", "time"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+tokio = { version = "1", features = ["process", "io-util", "time", "fs"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+sha2 = "0.11"

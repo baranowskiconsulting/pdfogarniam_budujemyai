@@ -1,4 +1,5 @@
 mod ai;
+mod mowa;
 
 use std::sync::Mutex;
 
@@ -222,7 +223,10 @@ pub fn run() {
       ai::ai_lokalne_modele,
       ai::ai_lokalne,
       ai::ai_claude_stan,
-      ai::ai_claude
+      ai::ai_claude,
+      mowa::mowa_komputer_stan,
+      mowa::mowa_komputer_pobierz,
+      mowa::mowa_komputer_rozpoznaj
     ])
     .setup(|app| {
       if cfg!(debug_assertions) {
