@@ -27,7 +27,7 @@ MSYS_NO_PATHCONV=1 typst compile --root . --font-path app/public/czcionki --inpu
 | Markdown | bardzo dobrze | nagłówki, listy zagnieżdżone, tabela z wyrównaniem, cytat, blok kodu, kod w linii, przekreślenie, linia pozioma, numer strony | link wychodzi jako zwykły tekst (bez podkreślenia) — do ustawienia w szablonie |
 | XLSX (2 arkusze) | słabo | tytuł w kolorze, tło nagłówka, ramki, zawijanie tekstu, oba arkusze | **kwoty w zapisie angielskim** („4,800.00 zł” zamiast „4 800,00 zł”); szeroka tabela dzielona na dwie strony (Excel też tak drukuje bez „dopasuj do strony”); formuły bez zapisanych wyników drukują się puste — pliki z Excela mają wyniki zapisane, więc to dotyczy tylko plików z generatorów |
 | ODT | dobrze przez LibreOffice | tytuł w kolorze, pogrubienia, lista, tabela z tłem nagłówka i ramkami, kursywa, polskie litery | `office2pdf` nie obsługuje ODT; bez LibreOffice — komunikat „zapisz jako DOCX” |
-| Dokument Google | nie sprawdzone | — | potrzebny link „każdy z linkiem może wyświetlać” (aplikacja pobiera DOCX) |
+| Dokument Google | bardzo dobrze | pobranie `…/export?format=docx` z linku „każdy z linkiem” (0,7 s), potem jak DOCX; wynik office2pdf i LibreOffice identyczny z PDF-em z samego Google (to samo łamanie wierszy) | dokument próbny był prostym tekstem (bez tabel i obrazów); prywatny dokument trzeba pobrać jako DOCX ręcznie |
 
 ## Wnioski na etap 3
 
@@ -49,3 +49,7 @@ MSYS_NO_PATHCONV=1 typst compile --root . --font-path app/public/czcionki --inpu
 | ODT | nie obsługuje | dobrze |
 
 Wniosek: domyślnie `office2pdf` (szybko, w aplikacji, także na Androidzie); gdy na komputerze jest LibreOffice — przycisk „wierna konwersja” i automatycznie dla ODT oraz XLSX (polski zapis liczb, przeliczone formuły). Zbliżenia: `7-odt-libreoffice`, `8-xlsx-porownanie`, `9-docx-porownanie` w `16 PDFogarniam/konwersja-proba-2026-12-08/`.
+
+## Dokument Google (2026-12-08, link od Daniela)
+
+Dokument z linkiem „każdy z linkiem może wyświetlać”: `https://docs.google.com/document/d/<ID>/export?format=docx` → 200, DOCX 8 KB w 0,7 s (bez logowania). Porównanie z `export?format=pdf` (wzorzec Google): office2pdf i LibreOffice dają tę samą stronę, z tymi samymi końcami wierszy. Treść dokumentu jest prywatna — nie trafiła do repo; zbliżenia `10-google-cala-strona`, `11-google-zblizenie` tylko w vaulcie.
