@@ -50,7 +50,8 @@ export async function dyktuj(
     status?.(podpowiedzDyktowania());
     return '';
   }
-  // komputer: drugie kliknięcie kończy nagranie
+  // komputer: drugie kliknięcie TEGO SAMEGO przycisku kończy nagranie; inny przycisk przerywa stare
+  if (trwa && trwa.przycisk !== przycisk) przerwijDyktowanie();
   if (trwa) {
     const { nagranie, przycisk: p, etykieta } = trwa;
     trwa = null;
@@ -62,6 +63,22 @@ export async function dyktuj(
     const tekst = await invoke<string>('mowa_komputer_rozpoznaj', wav);
     return dopisz(pole, tekst, status);
   }
+  if (startuje) return ''; // drugie kliknięcie w trakcie pytania o mikrofon: nie otwieraj drugiego
+  startuje = true;
+  try {
+    return await zacznij(pole, status, przycisk);
+  } finally {
+    startuje = false;
+  }
+}
+
+let startuje = false;
+
+async function zacznij(
+  pole: HTMLTextAreaElement | HTMLInputElement,
+  status?: (t: string) => void,
+  przycisk?: HTMLButtonElement,
+): Promise<string> {
   const stan = await stanMowyKomputera();
   if (!stan?.gotowe) {
     pole.focus();
@@ -71,7 +88,13 @@ export async function dyktuj(
     return '';
   }
   try {
-    trwa = { nagranie: await nagrywaj(), przycisk, etykieta: przycisk?.textContent ?? undefined };
+    trwa = {
+      nagranie: await nagrywaj(() => {
+        // limit długości (rozpoznawanie ma 2 minuty na całość)
+        status?.('Minęło 90 sekund — kliknij „Zakończ”. Dalsza część nie jest już nagrywana.');
+      }),
+      przycisk, etykieta: przycisk?.textContent ?? undefined,
+    };
   } catch (e) {
     throw new Error(`Brak dostępu do mikrofonu. ${e instanceof Error ? e.message : String(e)}`);
   }

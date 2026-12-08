@@ -6,16 +6,37 @@ export interface Nagranie { zatrzymaj(): Promise<Uint8Array>; anuluj(): void }
 
 const CEL_HZ = 16_000;
 
-export async function nagrywaj(): Promise<Nagranie> {
+/** Najdłużej 90 s nagrania: rozpoznawanie na słabszym komputerze musi zmieścić się w 2 minutach. */
+const MAKS_SEKUND = 90;
+
+export async function nagrywaj(poLimicie?: () => void): Promise<Nagranie> {
   const strumien = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
-  const kontekst = new AudioContext();
-  const zrodlo = kontekst.createMediaStreamSource(strumien);
-  // ScriptProcessor jest przestarzały, ale działa wszędzie (WebView2, WebView Androida) bez osobnego pliku workletu
-  const procesor = kontekst.createScriptProcessor(4096, 1, 1);
+  let kontekst: AudioContext;
+  let zrodlo: MediaStreamAudioSourceNode;
+  let procesor: ScriptProcessorNode;
+  try {
+    kontekst = new AudioContext();
+    zrodlo = kontekst.createMediaStreamSource(strumien);
+    // ScriptProcessor jest przestarzały, ale działa wszędzie (WebView2, WebView Androida) bez osobnego pliku workletu
+    procesor = kontekst.createScriptProcessor(4096, 1, 1);
+  } catch (e) {
+    strumien.getTracks().forEach((t) => t.stop()); // nie zostawiaj włączonego mikrofonu
+    throw e;
+  }
   const kawalki: Float32Array[] = [];
-  procesor.onaudioprocess = (e) => { kawalki.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  let probek = 0;
+  let limit = false;
+  procesor.onaudioprocess = (e) => {
+    if (probek >= MAKS_SEKUND * kontekst.sampleRate) {
+      if (!limit) { limit = true; poLimicie?.(); }
+      return;
+    }
+    const k = new Float32Array(e.inputBuffer.getChannelData(0));
+    probek += k.length;
+    kawalki.push(k);
+  };
   zrodlo.connect(procesor);
   procesor.connect(kontekst.destination);
 

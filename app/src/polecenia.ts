@@ -175,18 +175,26 @@ async function jedna(o: Operacja, narzedzia: Narzedzia): Promise<string> {
       return zaczernij(trafienia);
     }
     case 'zamien_tekst': {
-      const hity = await znajdz(o.fraza);
+      // od lewej do prawej, za każdym razem szukamy od nowa: zamiana przepisuje resztę linii
+      // (z tą samą zamianą), więc dalsze wystąpienia w tej linii znikają z warstwy tekstu
+      let ile = 0;
       let zaDlugie = 0;
-      // od końca, żeby wcześniejsze trafienia nie przesuwały późniejszych
-      for (const h of [...hity].reverse()) {
+      for (let proba = 0; proba < 200; proba++) {
+        const [h] = await znajdz(o.fraza);
+        if (!h) break;
         przegl.get('selection').select(zakresHitu(h));
         // prostokąty z zaznaczenia mają wysokość linii (jak przy ręcznej edycji), więc wielkość czcionki wychodzi ta sama
         const z = await przechwyc();
-        const { nachodzi } = await zamienFragment(z ?? { tekst: o.fraza, strona: h.page, prostokaty: h.segments.map((s: any) => s.rect), zakres: zakresHitu(h) }, o.nowy_tekst);
+        const { nachodzi } = await zamienFragment(
+          z ?? { tekst: o.fraza, strona: h.page, prostokaty: h.segments.map((s: any) => s.rect), zakres: zakresHitu(h) },
+          o.nowy_tekst, undefined, undefined, [o.fraza, o.nowy_tekst],
+        );
+        ile++;
         if (nachodzi) zaDlugie++;
       }
-      if (zaDlugie) return ` (${hity.length}×; w ${zaDlugie} miejscach nowy tekst nachodzi na następną linię — sprawdź) [!]`;
-      return hity.length ? ` (${hity.length}×)` : ' (nie znaleziono)';
+      if (!ile) return ' (nie znaleziono)';
+      if (zaDlugie) return ` (${ile}×; w ${zaDlugie} miejscach nowy tekst nachodzi na następną linię — sprawdź) [!]`;
+      return ` (${ile}×)`;
     }
     case 'rozpoznaj_tekst': return ' (jeszcze niedostępne)';
     case 'usun_komentarze': {

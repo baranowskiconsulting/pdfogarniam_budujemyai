@@ -69,7 +69,7 @@ export function uruchomCzat(): void {
 
   przycisk.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) { odswiezKto(); pole.focus(); }
+    if (!panel.hidden) { odswiezKto(); pole.focus(); } else przerwijDyktowanie();
   });
   q('zamknij').addEventListener('click', () => { panel.hidden = true; przerwijDyktowanie(); });
   q('wyczysc').addEventListener('click', () => { historia = []; rysuj(); });

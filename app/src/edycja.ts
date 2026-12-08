@@ -57,6 +57,7 @@ export function podlaczZaznaczenie(): void {
       </span>`;
     pasek.hidden = false;
     const z = await przechwyc();
+    if (!z) { pasek.hidden = true; return; }
     const q = (a: string) => pasek.querySelector(`[data-a="${a}"]`) as HTMLButtonElement;
     q('edytuj').onclick = () => z && oknoEdycji(z);
     q('usun').onclick = () => z && void usunFragment(z);
@@ -74,7 +75,11 @@ export async function przechwyc(): Promise<Zaznaczenie | null> {
   const strony = sel.listSelectedPages();
   if (!strony.length) return null;
   const strona = strony[0];
-  if (strony.length > 1) status('Zaznaczenie obejmuje kilka stron: edytuję tylko część z pierwszej strony.');
+  if (strony.length > 1) {
+    // zamiana przez granicę stron pomieszałaby tekst dwóch stron
+    status('Zaznacz tekst na jednej stronie — zaznaczenia przez kilka stron nie da się edytować.');
+    return null;
+  }
   let zakres = sel.getRange();
   // reszta linii za zaznaczeniem: sama kropka/przecinek → dołączamy ją do zaznaczenia (nowy tekst
   // nie będzie nachodził na samotny znak); inny tekst → nowy nie może być szerszy od starego
@@ -119,7 +124,8 @@ function rozmiarPodobny(z: Zaznaczenie): number {
 }
 
 function obrys(p: Prostokat[]): Prostokat {
-  const x = Math.min(...p.map((r) => r.x));
+  // zaczynamy tam, gdzie zaczynało się zaznaczenie (pierwsza linia), nie od lewego marginesu kolejnych linii
+  const x = p[0]?.x ?? Math.min(...p.map((r) => r.x));
   const y = Math.min(...p.map((r) => r.y));
   const x2 = Math.max(...p.map((r) => r.x + r.width));
   const y2 = Math.max(...p.map((r) => r.y + r.height));
@@ -128,7 +134,11 @@ function obrys(p: Prostokat[]): Prostokat {
 
 /** Usuwa zaznaczony tekst z pliku (prawdziwe usunięcie, białe tło) i wpisuje nowy w to miejsce. */
 /** Zwraca `nachodzi: true`, gdy nowy tekst jest tak długi, że zszedł na kolejne linie strony. */
-export async function zamienFragment(z: Zaznaczenie, nowyTekst: string, czcionka = czcionkaPodobna(), rozmiar = rozmiarPodobny(z)): Promise<{ nachodzi: boolean }> {
+export async function zamienFragment(
+  z: Zaznaczenie, nowyTekst: string, czcionka = czcionkaPodobna(), rozmiar = rozmiarPodobny(z),
+  /** Ta sama zamiana w przepisywanej reszcie linii (polecenie „zamień X na Y” w całym dokumencie). */
+  zamianaWOgonie?: [string, string],
+): Promise<{ nachodzi: boolean }> {
   if (!z.prostokaty.length) throw new Error('Nie widzę zaznaczonego tekstu. Zaznacz go jeszcze raz.');
   if ((z.dok !== undefined && z.dok !== aktywnyId()) || (z.wersja !== undefined && z.wersja !== wersja())) {
     throw new Error('Dokument zmienił się od zaznaczenia. Zaznacz tekst jeszcze raz.');
@@ -149,9 +159,13 @@ export async function zamienFragment(z: Zaznaczenie, nowyTekst: string, czcionka
         sel.select({ start: z.zakres.start, end: { page: z.zakres.end.page, index: z.zakres.end.index + ogon.length } });
         const prostokaty = [...sel.listRects(z.strona)] as Prostokat[];
         if (prostokaty.length === 1) {
-          const ogonWidoczny = ogon.replace(/\u00ad/g, '-'); // miękki łącznik w PDF rysuje się jako „-”
+          let ogonWidoczny = ogon.replace(/\u00ad/g, '-'); // miękki łącznik w PDF rysuje się jako „-”
+          const staryTekst = z.tekst;
           z = { ...z, zakres: sel.getRange(), prostokaty, tekst: z.tekst + ogonWidoczny, dalejWLinii: false };
-          nowyTekst = nowyTekst.trim() ? nowyTekst.replace(/\s+$/, '') + ogonWidoczny : ogonWidoczny.replace(/^\s+/, '');
+          if (zamianaWOgonie) ogonWidoczny = ogonWidoczny.split(zamianaWOgonie[0]).join(zamianaWOgonie[1]);
+          // spacja między nowym tekstem a resztą linii nie może zniknąć („Piotr Kowalski”, nie „PiotrKowalski”)
+          const spacja = (/\s$/.test(staryTekst) || /\s$/.test(nowyTekst)) && !/^\s/.test(ogonWidoczny) ? ' ' : '';
+          nowyTekst = nowyTekst.trim() ? nowyTekst.replace(/\s+$/, '') + spacja + ogonWidoczny : ogonWidoczny.replace(/^\s+/, '');
         } else {
           sel.select(z.zakres);
         }
@@ -206,9 +220,9 @@ function poleNaTekst(z: Zaznaczenie, t: string, czcionka: string, rozmiar: numbe
   const margines = Math.max(20, Math.min(o.x, 72));
   const dostepna = Math.max(o.width, szerStrony - o.x - margines);
   const zapas = rozmiar * 0.6; // wewnętrzny odstęp pola tekstowego
-  const potrzebna = zmierz(t, czcionka, rozmiar) * 1.04 + zapas;
+  const potrzebna = zmierz(t, czcionka, rozmiar) * 1.07 + zapas;
   const linieTekstu = t.split('\n');
-  const linie = linieTekstu.reduce((n, l) => n + Math.max(1, Math.ceil((zmierz(l, czcionka, rozmiar) * 1.04 + zapas) / dostepna)), 0);
+  const linie = linieTekstu.reduce((n, l) => n + Math.max(1, Math.ceil((zmierz(l, czcionka, rozmiar) * 1.07 + zapas) / dostepna)), 0);
   const linieMiejsca = z.prostokaty.length; // tyle linii zajmował stary tekst
   if (z.dalejWLinii && linieMiejsca === 1 && linieTekstu.length === 1) {
     // dalej w linii jest tekst, którego nie ruszamy: nowy musi zmieścić się w miejscu starego
@@ -219,7 +233,8 @@ function poleNaTekst(z: Zaznaczenie, t: string, czcionka: string, rozmiar: numbe
       // mniejsza czcionka na tej samej linii bazowej co reszta zdania (pole jest wyrównane do góry)
       return { rect: { x: o.x, y: o.y + (rozmiar - mniejszy) * 0.9, width: miejsce, height: o.height + 3 }, rozmiar: mniejszy, nachodzi: false };
     }
-    return { rect: { x: o.x, y: o.y, width: Math.min(potrzebna, dostepna), height: o.height + 3 }, rozmiar, nachodzi: true };
+    const ileLinii = Math.ceil(potrzebna / dostepna) + 1; // +1: zawijanie po słowach bywa o linię dłuższe
+    return { rect: { x: o.x, y: o.y, width: Math.min(potrzebna, dostepna), height: ileLinii * wysLinii + 3 }, rozmiar, nachodzi: true };
   }
   // trochę za długi tekst: mniejsza czcionka (do 75%) zamiast wchodzenia na następną linię
   if (linie > linieMiejsca && linieTekstu.length === 1 && linieMiejsca === 1 && dostepna / potrzebna >= 0.75) {
@@ -228,7 +243,8 @@ function poleNaTekst(z: Zaznaczenie, t: string, czcionka: string, rozmiar: numbe
   }
   const szer = linie > 1 ? dostepna : Math.max(Math.min(potrzebna, dostepna), linieMiejsca > 1 ? o.width : 0);
   return {
-    rect: { x: o.x, y: o.y, width: szer, height: Math.max(o.height, linie * wysLinii) + 3 },
+    // przy zawijaniu po słowach może wyjść o linię więcej niż z samej szerokości: zapas, żeby nic nie ucięło
+    rect: { x: o.x, y: o.y, width: szer, height: Math.max(o.height, (linie > 1 ? linie + 1 : linie) * wysLinii) + 3 },
     rozmiar,
     nachodzi: linie > linieMiejsca,
   };

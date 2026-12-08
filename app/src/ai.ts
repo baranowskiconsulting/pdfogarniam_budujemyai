@@ -10,7 +10,7 @@ import zestawJsonl from '../../testy/polecenia/zestaw-v0.jsonl?raw';
 import { wTauri, zapiszPlik } from './platforma';
 import { czytajJson, modeleOllamy, stanClaude, zapytajAi } from './silnik-ai';
 import { aktywnyId, liczbaStron, wersja } from './dokument';
-import { dyktuj, podpowiedzDyktowania, pobierzMoweKomputera, stanMowyKomputera } from './mowa';
+import { dyktuj, podpowiedzDyktowania, pobierzMoweKomputera, przerwijDyktowanie, stanMowyKomputera } from './mowa';
 import { escHtml, opisBledu, otworzOkno } from './okno';
 import { czyNiszczaca, opisOperacji, problemy, wykonaj, type Narzedzia, type Operacja } from './polecenia';
 import {
@@ -152,12 +152,12 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
 
   przycisk.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
-    if (panel.hidden) return;
+    if (panel.hidden) { przerwijDyktowanie(); return; }
     pokazTryb();
     if (naAndroidzie && wTauri) { void usunStaryModel().then(odswiezTelefon); void odswiezMowe(); }
     else if (!naAndroidzie) { void odswiezOllame(); void odswiezMowePc(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
   });
-  el('zamknij').addEventListener('click', () => { panel.hidden = true; });
+  el('zamknij').addEventListener('click', () => { panel.hidden = true; przerwijDyktowanie(); });
 
   // ---------- Claude ----------
   const wyborClaude = el<HTMLSelectElement>('model-claude');
