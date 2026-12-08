@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pdfogarniam — edytor PDF z AI, które zostaje na Twoim urządzeniu</title>
+<meta name="description" content="Bezpłatna aplikacja na Windows i Androida: poprawiasz tekst w PDF, zaznaczasz fragment i mówisz AI, co zmienić, pytasz dokument o kwoty i terminy. AI może działać w całości na komputerze albo telefonie.">
+<meta property="og:title" content="pdfogarniam — edytor PDF z AI na Twoim urządzeniu">
+<meta property="og:description" content="Edytuj PDF-y i rozmawiaj z nimi. Lokalne AI na komputerze i telefonie, dyktowanie bez internetu, bez konta.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pdfogarniam.pl/">
+<meta property="og:image" content="https://pdfogarniam.pl/img/komputer-ai-go.webp">
+<link rel="canonical" href="https://pdfogarniam.pl/">
+<link rel="icon" href="img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="styl.css">
+<script src="motyw.js"></script>
+</head>
+<body>
+
+<header class="pasek-gora">
+  <div class="w">
+    <a class="logo" href="#"><img src="img/ikona-256.png" alt=""> <span>pdf<b class="akcent">ogarniam</b></span> <small>BudujemyAI</small></a>
+    <nav class="menu">
+      <a href="#co-potrafi">Co potrafi</a>
+      <a href="#ai">AI</a>
+      <a href="#instalacja">Instalacja</a>
+      <a href="#prywatnosc">Prywatność</a>
+      <a href="#pytania">Pytania</a>
+    </nav>
+    <button class="btn btn-glowny btn-maly" data-pobierz>Pobierz</button>
+    <button class="ikona-btn" id="btn-motyw" title="Jasny / ciemny motyw" aria-label="Przełącz jasny lub ciemny motyw">
+      <svg class="ik-ksiezyc" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+      <svg class="ik-slonce" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Bezpłatna aplikacja · Windows i Android · wersja próbna</p>
+      <h1>Edytuj PDF-y i rozmawiaj z nimi. Dokument zostaje na Twoim urządzeniu.</h1>
+      <p class="lead">pdfogarniam otwiera PDF i pozwala poprawić tekst, dopisać nowy, zaczernić dane i dodać komentarze. Zaznaczasz fragment, mówisz albo piszesz, co zmienić, i klikasz <b>AI GO</b>. Czat odpowiada na pytania o dokument tylko na podstawie jego treści. AI może działać w całości na Twoim komputerze albo telefonie.</p>
+      <div class="przyciski">
+        <button class="btn btn-glowny" data-pobierz>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Pobierz wersję próbną
+        </button>
+        <a class="btn btn-drugi" href="#co-potrafi">Zobacz, co potrafi</a>
+      </div>
+      <p class="pod-przyciskiem">Windows 10/11 i Android · wersja <span data-wersja>0.1.0</span> · bez konta, bez opłat</p>
+      <div class="chips">
+        <span class="chip">AI na urządzeniu</span>
+        <span class="chip">dyktowanie bez internetu</span>
+        <span class="chip">bez konta</span>
+        <span class="chip">bez cookies i śledzenia</span>
+      </div>
+    </div>
+    <div>
+      <div class="ekran">
+        <div class="kropki"><i></i><i></i><i></i></div>
+        <img src="img/komputer-ai-go.webp" width="1280" height="860" alt="Okno pdfogarniam: zaznaczony fragment umowy i okno AI GO z poleceniem „podnieś karę do 1500 zł” oraz gotową propozycją tekstu">
+      </div>
+      <p class="podpis">Zaznaczasz zdanie, piszesz albo mówisz, co zmienić, AI proponuje nowy tekst, a Ty decydujesz, czy go wstawić.</p>
+    </div>
+  </section>
+
+  <!-- CO POTRAFI -->
+  <section id="co-potrafi">
+    <div class="sec-head">
+      <p class="eyebrow">Co dostajesz</p>
+      <h2>PDF jak zwykły dokument, a nie zamrożony obrazek</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="ik"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></div>
+        <h3>Poprawiasz istniejący tekst</h3>
+        <p>Zaznacz słowo albo zdanie i wpisz nowe. Stary tekst znika z pliku naprawdę, nowy wchodzi czcionką z dokumentu, a reszta linii się przesuwa.</p>
+      </div>
+      <div class="card">
+        <div class="ik"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M8 19h8"/></svg></div>
+        <h3>Dopisujesz w dowolnym miejscu</h3>
+        <p>„Dodaj tekst” i klik na stronie. Do wyboru czcionki z pliku albo Arial, Times i Courier z polskimi literami.</p>
+      </div>
+      <div class="card">
+        <div class="ik"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.2L19.5 9l-4 3.6 1.2 5.4L12 15.3 7.3 18l1.2-5.4-4-3.6 5.3-.8z"/></svg></div>
+        <h3>AI GO na zaznaczeniu</h3>
+        <p>Zaznacz fragment, powiedz „zmień kwotę na 750 zł” albo „popraw literówki”. AI proponuje tekst, Ty go poprawiasz i zatwierdzasz.</p>
+      </div>
+      <div class="card">
+        <div class="ik"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg></div>
+        <h3>Czat z dokumentem</h3>
+        <p>„Wypisz kwoty i terminy”, „kto jest stroną umowy?”. Odpowiedź tylko z treści pliku, z numerem strony. Czego nie ma w PDF, tego nie zmyśla.</p>
+      </div>
+      <div class="card">
+        <div class="ik"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+        <h3>Dyktowanie bez internetu</h3>
+        <p>Komentarze i polecenia możesz mówić. Na komputerze rozpoznaje je Whisper, na telefonie rozpoznawanie mowy w Androidzie. Nagranie nie wychodzi z urządzenia.</p>
+      </div>
+      <div class="card">
+        <div class="ik"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="6" rx="1"/><path d="M4 4h16M4 20h10"/></svg></div>
+        <h3>Zaczernianie, komentarze, szkice</h3>
+        <p>Trwałe zaczernianie danych, zakreślenia z notatką, zapis szkicu w aplikacji i „Pobierz PDF” jako nowy plik, także bez komentarzy.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNKCJE -->
+  <section>
+    <div class="funkcja">
+      <div class="funkcja-tekst">
+        <p class="eyebrow">Czat z dokumentem</p>
+        <h2>Pytasz PDF o konkretne rzeczy</h2>
+        <ul>
+          <li><b>Podsumuj</b>, <b>Kwoty i terminy</b>, <b>Strony umowy</b> — jedno kliknięcie.</li>
+          <li>Odpowiedź z numerem strony, np. „Kara umowna wynosi 500 zł (str. 1)”.</li>
+          <li>Na pytanie o coś, czego w pliku nie ma: „Nie ma tego w dokumencie”.</li>
+          <li>Przycisk ⛶ rozciąga czat na całe okno, także na telefonie.</li>
+        </ul>
+      </div>
+      <div class="ekran"><div class="kropki"><i></i><i></i><i></i></div><img src="img/komputer-czat.webp" width="1280" height="860" alt="Czat z dokumentem obok umowy: podsumowanie w pięciu punktach z numerami stron" loading="lazy"></div>
+    </div>
+    <div class="funkcja odwrotnie">
+      <div class="funkcja-tekst">
+        <p class="eyebrow">Na telefonie</p>
+        <h2>Te same funkcje na Androidzie</h2>
+        <ul>
+          <li>Przytrzymaj palec na tekście — na dole pojawia się pasek: <b>Edytuj</b>, <b>Usuń</b>, <b>Komentarz / AI GO</b>.</li>
+          <li>Model AI (Gemma 4 E4B) pobierasz raz i działa bez internetu.</li>
+          <li>PDF otworzysz z poczty albo menedżera plików: „Otwórz za pomocą → pdfogarniam”.</li>
+        </ul>
+      </div>
+      <div class="telefony">
+        <img src="img/telefon-zaznaczenie.webp" width="540" height="1102" alt="Telefon: zaznaczona linia umowy i pasek Edytuj tekst, Usuń tekst, Komentarz / AI GO" loading="lazy">
+        <img src="img/telefon-czat.webp" width="540" height="1102" alt="Telefon: czat z dokumentem, odpowiedź Gemmy 4 E4B z numerem strony" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section id="ai">
+    <div class="sec-head">
+      <p class="eyebrow">AI</p>
+      <h2>Lokalnie na Twoim urządzeniu albo z Claude</h2>
+      <p>W ustawieniach AI wybierasz jeden z dwóch trybów. Lokalne modele zmieniają zaznaczony fragment i odpowiadają w czacie. Polecenia dla całego dokumentu (np. „usuń ostatnią stronę i zaczernij PESEL”) wykonuje Claude, a aplikacja najpierw pokazuje listę zmian do zatwierdzenia.</p>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>Gdzie</th><th>Model</th><th>Zmierzona dokładność</th><th>Dane</th></tr></thead>
+        <tbody>
+          <tr><td>Telefon z Androidem (np. Samsung S24)</td><td>Gemma 4 E4B, 3,7 GB, pobierana raz w aplikacji</td><td><span class="pill ok">95%</span> poprawnych poleceń (przedział 88,8–97,8%), ok. 4 s</td><td><span class="pill ok">zostają w telefonie</span></td></tr>
+          <tr><td>Komputer z Ollamą</td><td>model z Ollamy, polecany Gemma 4 E4B</td><td><span class="pill ok">92%</span> (85–96%), ok. 0,3 s z kartą graficzną</td><td><span class="pill ok">zostają w komputerze</span></td></tr>
+          <tr><td>Komputer z Claude Code</td><td>Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 albo Fable 5.2</td><td>—</td><td><span class="pill warn">idą do Anthropic</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pod-przyciskiem">Pomiary z grudnia 2026 na 100 polskich poleceniach (usuń stronę, zaczernij PESEL, zamień tekst, pytania doprecyzowujące, próby „ukrytych poleceń” w treści). Wynik to odsetek odpowiedzi w pełni poprawnych.</p>
+    <div class="funkcja">
+      <div class="ramka ramka-uwaga">
+        <p class="eyebrow">Informacja (RODO)</p>
+        <p>W trybie Claude treść dokumentu (zaznaczony fragment albo cały tekst przy czacie) jest wysyłana do Anthropic (Anthropic Ireland Ltd.) i może być przetwarzana poza EOG, m.in. w USA. Plany konsumenckie Claude (Free, Pro, Max) nie obejmują umowy powierzenia przetwarzania danych (art. 28 RODO, w Anthropic: Data Processing Addendum), a w zależności od ustawień konta rozmowy mogą służyć do trenowania modeli i być przechowywane do 5 lat. Jeśli wysyłasz dane osobowe swoich klientów bez planu Team, Enterprise albo API z umową DPA, możesz naruszyć RODO. Ta informacja nie jest poradą prawną.</p>
+      </div>
+      <div class="ekran"><div class="kropki"><i></i><i></i><i></i></div><img src="img/komputer-claude-rodo.webp" width="1280" height="860" alt="Ustawienia AI w trybie Claude: wybór modelu Opus 5.5 i okno z informacją RODO oraz przyciskiem Rozumiem" loading="lazy"></div>
+    </div>
+  </section>
+
+  <!-- WYMAGANIA -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Wymagania</p>
+      <h2>Czego potrzebujesz</h2>
+    </div>
+    <div class="req">
+      <div><b>Windows 10 lub 11 (64-bit)</b><span>Instalator dla Twojego konta, bez uprawnień administratora.</span></div>
+      <div><b>Android 12 lub nowszy</b><span>Do lokalnego AI ok. 8 GB RAM (np. Samsung S24) i 4 GB wolnego miejsca.</span></div>
+      <div><b>Ollama (opcjonalnie)</b><span>Bezpłatna, z ollama.com — do AI w całości na komputerze. Bez niej działa edycja, a AI może robić Claude.</span></div>
+      <div><b>Claude Code (opcjonalnie)</b><span>Do trybu Claude, z Twoim kontem Claude.</span></div>
+      <div><b>Mikrofon</b><span>Do dyktowania. Na komputerze rozpoznawanie mowy pobierasz raz w aplikacji (ok. 0,5 GB).</span></div>
+      <div><b>Bez konta i bez internetu</b><span>Internet jest potrzebny tylko do pobrania aplikacji i modeli.</span></div>
+    </div>
+  </section>
+
+  <!-- INSTALACJA -->
+  <section id="instalacja">
+    <div class="sec-head">
+      <p class="eyebrow">Instalacja</p>
+      <h2>Kilka minut, bez zakładania konta</h2>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3 class="nad-krokami">Windows</h3>
+        <ol class="kroki">
+          <li><h3>Pobierz instalator</h3><p>Kliknij „Pobierz wersję próbną” i zaakceptuj regulamin oraz politykę prywatności.</p></li>
+          <li><h3>Uruchom go</h3><p>Wersja próbna nie ma jeszcze płatnego podpisu, więc Windows może pokazać „System Windows ochronił ten komputer”. Kliknij <b>Więcej informacji → Uruchom mimo to</b>.</p></li>
+          <li><h3>Otwieraj PDF-y</h3><p>Aplikacja pojawi się w „Otwórz za pomocą” dla plików PDF. Domyślny program do PDF zostaje bez zmian.</p></li>
+        </ol>
+      </div>
+      <div>
+        <h3 class="nad-krokami">Android</h3>
+        <ol class="kroki">
+          <li><h3>Pobierz APK na telefonie</h3><p>Otwórz tę stronę w telefonie i pobierz plik. Przeglądarka zapyta o zgodę na instalację aplikacji z tego źródła — zezwól.</p></li>
+          <li><h3>Zainstaluj</h3><p>Stuknij pobrany plik i „Zainstaluj”.</p></li>
+          <li><h3>Pobierz model AI</h3><p>W aplikacji ⚙ AI → „Pobierz model” (3,7 GB, najlepiej przez Wi-Fi). Potem AI działa bez internetu.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- WKRÓTCE -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Wkrótce</p>
+      <h2>Co jeszcze przygotowujemy</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card"><h3>Mac</h3><p>Wersja na macOS z tymi samymi funkcjami.</p></div>
+      <div class="card"><h3>iPhone</h3><p>Wersja uruchamiana z Safari, z ikoną na ekranie początkowym.</p></div>
+      <div class="card"><h3>Word, Excel, ODT → PDF</h3><p>Zamiana dokumentów na PDF w aplikacji. Próby wypadły dobrze, wejdzie w kolejnej wersji.</p></div>
+    </div>
+  </section>
+
+  <!-- PRYWATNOŚĆ -->
+  <section id="prywatnosc">
+    <div class="ramka">
+      <p class="eyebrow">Prywatność</p>
+      <h2>Twoje dokumenty zostają u Ciebie</h2>
+      <ul>
+        <li>W trybie lokalnym dokument, polecenia i nagrania głosu nie opuszczają komputera ani telefonu.</li>
+        <li>Aplikacja łączy się z internetem tylko po to, żeby pobrać model AI (Hugging Face) albo rozpoznawanie mowy (GitHub i Hugging Face) — gdy klikniesz „Pobierz”.</li>
+        <li>Dane wychodzą tylko w trybie Claude, który włączasz sam; aplikacja wtedy o tym przypomina.</li>
+        <li>Bez konta, bez telemetrii. Ta strona nie używa cookies ani analityki i nie zapisuje, kto zaakceptował regulamin.</li>
+      </ul>
+      <p>Szczegóły: <a href="polityka-prywatnosci">Polityka prywatności</a> · <a href="regulamin">Regulamin</a></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="pytania">
+    <div class="sec-head">
+      <p class="eyebrow">Pytania</p>
+      <h2>Najczęstsze pytania</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Czy to naprawdę bezpłatne?</summary><p>Tak. pdfogarniam jest bezpłatny, bez konta i bez reklam. To wersja próbna: działa, ale może mieć błędy, a kolejne wersje mogą się różnić.</p></details>
+      <details><summary>Czy aplikacja zmienia mój oryginalny plik?</summary><p>Nie. Zmiany robisz w otwartym dokumencie, a „Pobierz PDF” zapisuje nowy plik (np. <code>umowa-zmieniony.pdf</code>). Możesz też zapisać szkic w aplikacji i dokończyć później.</p></details>
+      <details><summary>Jak działa poprawianie tekstu w PDF?</summary><p>Metodą „zakryj i wpisz”: stary fragment jest trwale usuwany z pliku, a nowy wpisany w to samo miejsce czcionką z dokumentu. Reszta linii przesuwa się razem z nim. Cały akapit się jeszcze nie przelewa — gdy nowy tekst nie mieści się do marginesu, aplikacja to zaznaczy.</p></details>
+      <details><summary>Czy AI może zrobić coś z dokumentem bez mojej zgody?</summary><p>Nie. AI GO pokazuje propozycję, którą zatwierdzasz. Polecenia dla całego dokumentu (tylko Claude) wyświetlają listę zmian, a zmiany usuwające coś z pliku są oznaczone. Numery PESEL, NIP czy IBAN wyszukuje kod aplikacji z kontrolą sum, a nie model.</p></details>
+      <details><summary>Windows pokazuje „System Windows ochronił ten komputer”.</summary><p>Tak bywa przy plikach pobranych z internetu, które nie mają płatnego podpisu. Kliknij „Więcej informacji”, potem „Uruchom mimo to”. Sumę kontrolną SHA-256 instalatora znajdziesz w oknie pobierania.</p></details>
+      <details><summary>Android nie chce zainstalować pliku.</summary><p>Zezwól przeglądarce na instalowanie aplikacji (Ustawienia → Aplikacje → przeglądarka → „Instalowanie nieznanych aplikacji”). Jeśli masz starszą wersję próbną pdfogarniam z innego źródła, najpierw ją odinstaluj.</p></details>
+      <details><summary>Czy mogę otwierać PDF-y dwuklikiem w pdfogarniam?</summary><p>Tak: prawy przycisk na pliku PDF → Otwórz za pomocą → Wybierz inną aplikację → pdfogarniam → Zawsze. Instalator sam niczego nie przestawia.</p></details>
+      <details><summary>Czy jest wersja na iPhone'a albo Maca?</summary><p>Jeszcze nie — obie są w przygotowaniu. Na iPhonie możesz wysłać sobie link do tej strony i pobrać aplikację na komputerze.</p></details>
+      <details><summary>Czy kod jest otwarty?</summary><p>Na razie nie. Planujemy udostępnić go na licencji Apache 2.0.</p></details>
+      <details><summary>Jak odinstalować?</summary><p>Windows: Ustawienia → Aplikacje → pdfogarniam → Odinstaluj. Android: przytrzymaj ikonę → Odinstaluj. Twoje pliki PDF zostają nietknięte.</p></details>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <p class="eyebrow cta-eyebrow">Gotowe do pobrania</p>
+    <h2>Pobierz pdfogarniam</h2>
+    <p>Bezpłatnie, bez konta i bez zapisu na listę mailową. Przed pobraniem zaakceptuj regulamin i politykę prywatności.</p>
+    <button class="btn btn-glowny" data-pobierz>
+      <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      Pobierz wersję próbną
+    </button>
+    <p class="cta-maly">Windows 10/11 i Android · wersja <span data-wersja>0.1.0</span> · chcesz wiedzieć o nowych wersjach i innych narzędziach? <a href="https://wiedza.budujemyai.pl" rel="noopener">Zapisz się na newsletter BudujemyAI</a> (osobna zgoda, nieobowiązkowo).</p>
+  </section>
+
+  <footer class="stopka">
+    <nav>
+      <a href="regulamin">Regulamin</a>
+      <a href="polityka-prywatnosci">Polityka prywatności</a>
+      <a href="mailto:ai@baranowski.consulting">Kontakt</a>
+    </nav>
+    <p>pdfogarniam · Copyright 2026 Daniel Baranowski, BudujemyAI · ul. Ludwika Zamenhofa 26/4, 58-105 Świdnica · NIP 8842837406</p>
+    <p>Zawiera m.in. EmbedPDF (Apache 2.0), czcionki Liberation (SIL OFL 1.1) i Tauri (Apache 2.0 / MIT). Modele AI pobierasz na licencjach ich autorów (Gemma 4 — Apache 2.0, Whisper — MIT).</p>
+  </footer>
+</div>
+
+<!-- OKNO POBIERANIA -->
+<dialog class="pobierz" id="okno-pobierz" aria-labelledby="pobierz-tytul">
+  <div class="pobierz-w">
+    <div class="pobierz-gora">
+      <h2 id="pobierz-tytul">Pobierz pdfogarniam (wersja próbna)</h2>
+      <button class="zamknij" id="btn-zamknij" aria-label="Zamknij">×</button>
+    </div>
+    <label class="zgoda">
+      <input type="checkbox" id="zgoda-regulamin">
+      <span>Akceptuję <a href="regulamin" target="_blank" rel="noopener">regulamin</a> i rozumiem, że to wersja próbna udostępniana bez gwarancji.</span>
+    </label>
+    <label class="zgoda">
+      <input type="checkbox" id="zgoda-polityka">
+      <span>Akceptuję <a href="polityka-prywatnosci" target="_blank" rel="noopener">politykę prywatności</a>.</span>
+    </label>
+    <div class="pliki" id="pliki">
+      <div class="plik-blok" id="blok-windows">
+        <a class="btn btn-glowny" data-plik="windows" href="#" aria-disabled="true" tabindex="-1">
+          <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Windows 10/11 <small data-rozmiar="windows"></small>
+        </a>
+        <div class="plik-info"><span id="info-windows">Instalator .exe</span><span>SHA-256: <span class="mono" id="sha-windows">—</span></span></div>
+      </div>
+      <div class="plik-blok" id="blok-android">
+        <a class="btn btn-drugi" data-plik="android" href="#" aria-disabled="true" tabindex="-1">
+          <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Android <small data-rozmiar="android"></small>
+        </a>
+        <div class="plik-info"><span id="info-android">Plik APK (pobierz na telefonie)</span><span>SHA-256: <span class="mono" id="sha-android">—</span></span></div>
+      </div>
+    </div>
+    <p class="pod-przyciskiem" id="podpowiedz-zgody">Zaznacz oba pola, żeby odblokować pobieranie.</p>
+    <div id="blok-apple" class="telefon" hidden>
+      <p><b>Wersji na iPhone'a i Maca jeszcze nie ma.</b> Wyślij sobie link i pobierz pdfogarniam na komputer z Windows albo telefon z Androidem.</p>
+      <div><button class="btn btn-drugi btn-maly" id="btn-wyslij-link" type="button">Wyślij sobie link</button></div>
+    </div>
+    <div class="plik-info"><span>Zaznaczenie pól nie jest nigdzie zapisywane. Pliki pobierasz z pobierz.pdfogarniam.pl.</span></div>
+  </div>
+</dialog>
+<noscript><p class="bez-js">Pobieranie wymaga włączonego JavaScriptu (okno z akceptacją regulaminu).</p></noscript>
+<script src="strona.js"></script>
+</body>
+</html>

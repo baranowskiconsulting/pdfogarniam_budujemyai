@@ -15,3 +15,9 @@ testy/wyniki/surowe/
 *.bin
 app/public/proby/
 testy/wyniki/log-*.txt
+
+# klucze podpisu i ich hasła nigdy w repo
+*.jks
+*.keystore
+keystore.properties
+strona/.vercel

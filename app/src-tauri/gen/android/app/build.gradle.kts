@@ -14,6 +14,15 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Klucz podpisu wydania (poza repo). Bez pliku buduje się tylko wersja niepodpisana/debug.
+// Ścieżka: zmienna PDFOGARNIAM_KLUCZ albo domyślnie C:/dev/_tmp/pdfogarniam/klucze/keystore.properties
+val kluczWydania = Properties().apply {
+    val plik = file(System.getenv("PDFOGARNIAM_KLUCZ") ?: "C:/dev/_tmp/pdfogarniam/klucze/keystore.properties")
+    if (plik.exists()) {
+        plik.inputStream().use { load(it) }
+    }
+}
+
 android {
     compileSdk = 37
     namespace = "pl.pdfogarniam.app"
@@ -24,6 +33,16 @@ android {
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+    }
+    signingConfigs {
+        if (!kluczWydania.isEmpty) {
+            create("wydanie") {
+                storeFile = file(kluczWydania.getProperty("storeFile"))
+                storePassword = kluczWydania.getProperty("password")
+                keyAlias = kluczWydania.getProperty("keyAlias")
+                keyPassword = kluczWydania.getProperty("password")
+            }
+        }
     }
     buildTypes {
         getByName("debug") {
@@ -40,8 +59,13 @@ android {
             }
         }
         getByName("release") {
+            if (!kluczWydania.isEmpty) {
+                signingConfig = signingConfigs.getByName("wydanie")
+            }
+            // Bez zmniejszania kodu (R8): usuwało klasy androidx.work/Room z zależności
+            // i wydanie wysypywało się przy starcie („Failed to create … WorkDatabase”).
             optimization {
-               enable = true
+               enable = false
             }
             proguardFiles(
                 *fileTree(".") {

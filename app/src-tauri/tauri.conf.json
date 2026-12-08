@@ -35,7 +35,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -56,6 +58,19 @@
         "role": "Editor",
         "description": "Dokument PDF"
       }
-    ]
+    ],
+    "publisher": "Daniel Baranowski (BudujemyAI)",
+    "copyright": "© 2026 Daniel Baranowski, BudujemyAI",
+    "shortDescription": "Edytor PDF z lokalnym AI",
+    "longDescription": "pdfogarniam — edycja PDF, czat z dokumentem i dyktowanie; dokument zostaje na urządzeniu.",
+    "homepage": "https://pdfogarniam.pl",
+    "windows": {
+      "nsis": {
+        "languages": [
+          "Polish"
+        ],
+        "installMode": "currentUser"
+      }
+    }
   }
 }

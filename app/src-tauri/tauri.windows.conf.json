@@ -1,0 +1,12 @@
+{
+  "bundle": {
+    "fileAssociations": [],
+    "windows": {
+      "nsis": {
+        "languages": ["Polish"],
+        "installMode": "currentUser",
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
+  }
+}
