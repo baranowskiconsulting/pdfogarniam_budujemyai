@@ -158,9 +158,9 @@ async function jedna(o: Operacja, narzedzia: Narzedzia): Promise<string> {
     }
     case 'dodaj_tekst': {
       const s = rozmiar(teraz(o.strona));
-      const y = o.pozycja === 'gora' ? 20 : s.height - 40;
+      const y = o.pozycja === 'gora' ? 20 : s.height - 56; // miejsce na dwie linie
       const { annotation } = await ann.create(teraz(o.strona), {
-        subtype: 'free-text', rect: { x: 40, y, width: s.width - 80, height: 20 }, contents: o.tekst,
+        subtype: 'free-text', rect: { x: 40, y, width: s.width - 80, height: 34 }, contents: o.tekst,
         fontFamily: 'liberation-sans', fontSize: 11, fontColor: '#000000', // z polskimi literami
       });
       try { await ann.update(annotation.ref, { strokeWidth: 0 }); } catch { /* bez ramki i tak */ }
@@ -176,13 +176,16 @@ async function jedna(o: Operacja, narzedzia: Narzedzia): Promise<string> {
     }
     case 'zamien_tekst': {
       const hity = await znajdz(o.fraza);
+      let zaDlugie = 0;
       // od końca, żeby wcześniejsze trafienia nie przesuwały późniejszych
       for (const h of [...hity].reverse()) {
         przegl.get('selection').select(zakresHitu(h));
         // prostokąty z zaznaczenia mają wysokość linii (jak przy ręcznej edycji), więc wielkość czcionki wychodzi ta sama
         const z = await przechwyc();
-        await zamienFragment(z ?? { tekst: o.fraza, strona: h.page, prostokaty: h.segments.map((s: any) => s.rect), zakres: zakresHitu(h) }, o.nowy_tekst);
+        const { nachodzi } = await zamienFragment(z ?? { tekst: o.fraza, strona: h.page, prostokaty: h.segments.map((s: any) => s.rect), zakres: zakresHitu(h) }, o.nowy_tekst);
+        if (nachodzi) zaDlugie++;
       }
+      if (zaDlugie) return ` (${hity.length}×; w ${zaDlugie} miejscach nowy tekst nachodzi na następną linię — sprawdź) [!]`;
       return hity.length ? ` (${hity.length}×)` : ' (nie znaleziono)';
     }
     case 'rozpoznaj_tekst': return ' (jeszcze niedostępne)';
