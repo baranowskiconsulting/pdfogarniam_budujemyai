@@ -7,7 +7,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { nagrywaj, type Nagranie } from './nagrywanie';
 import { wTauri } from './platforma';
-import { naAndroidzie } from './ustawienia';
+import { naAndroidzie, ustawienia } from './ustawienia';
 
 export const dyktowanieNaUrzadzeniu = wTauri && naAndroidzie;
 const naKomputerze = wTauri && !naAndroidzie;
@@ -57,8 +57,13 @@ export async function dyktuj(
     trwa = null;
     if (p && etykieta !== undefined) p.textContent = etykieta;
     status?.('Rozpoznaję mowę na komputerze…');
-    const wav = await nagranie.zatrzymaj();
+    const { wav, maks } = await nagranie.zatrzymaj();
     if (wav.length < 16_000) { status?.('Nagranie za krótkie. Spróbuj jeszcze raz.'); return ''; }
+    if (maks < 0.004) {
+      // np. wirtualny mikrofon (NVIDIA Broadcast) bez włączonego programu oddaje ciszę
+      status?.(`Mikrofon „${nagranie.mikrofon}” nic nie usłyszał. Wybierz inny mikrofon w ⚙ AI → „Mikrofon” i spróbuj jeszcze raz.`);
+      return '';
+    }
     // bajty jako surowa treść zapytania (bez zamiany na tablicę liczb)
     const tekst = await invoke<string>('mowa_komputer_rozpoznaj', wav);
     return dopisz(pole, tekst, status);
@@ -89,9 +94,14 @@ async function zacznij(
   }
   try {
     trwa = {
-      nagranie: await nagrywaj(() => {
+      nagranie: await nagrywaj({
+        urzadzenie: ustawienia().mikrofon,
         // limit długości (rozpoznawanie ma 2 minuty na całość)
-        status?.('Minęło 90 sekund — kliknij „Zakończ”. Dalsza część nie jest już nagrywana.');
+        poLimicie: () => status?.('Minęło 90 sekund — kliknij „Zakończ”. Dalsza część nie jest już nagrywana.'),
+        poziom: (p) => {
+          const kreski = Math.min(10, Math.round(Math.sqrt(p) * 14));
+          status?.(`Nagrywam (${trwa?.nagranie.mikrofon ?? 'mikrofon'})… ${'▮'.repeat(kreski)}${'▯'.repeat(10 - kreski)}  Kliknij „Zakończ”, gdy skończysz.`);
+        },
       }),
       przycisk, etykieta: przycisk?.textContent ?? undefined,
     };

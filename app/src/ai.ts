@@ -12,6 +12,7 @@ import { czytajJson, modeleOllamy, stanClaude, zapytajAi } from './silnik-ai';
 import { aktywnyId, liczbaStron, wersja } from './dokument';
 import { dyktuj, podpowiedzDyktowania, pobierzMoweKomputera, przerwijDyktowanie, stanMowyKomputera } from './mowa';
 import { escHtml, opisBledu, otworzOkno } from './okno';
+import { listaMikrofonow } from './nagrywanie';
 import { czyNiszczaca, opisOperacji, problemy, wykonaj, type Narzedzia, type Operacja } from './polecenia';
 import {
   DOMYSLNY_MODEL_OLLAMY, MODELE_CLAUDE, MODEL_TELEFONU, TEKST_RODO, naAndroidzie, opisModelu, ustawienia, zapiszUstawienia,
@@ -76,7 +77,10 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
     <div class="ai-wiersz">
       <span><strong>Dyktowanie:</strong> <span class="ai-stan" data-a="stan-mowy-pc">…</span></span>
       <button type="button" class="przycisk" data-a="pobierz-mowe-pc" hidden>Pobierz rozpoznawanie mowy (ok. 0,5 GB)</button>
-    </div>` : ''}
+    </div>
+    <label class="ai-wiersz">Mikrofon
+      <select data-a="mikrofon"><option value="">Domyślny mikrofon systemu</option></select>
+    </label>` : ''}
 
     <section data-a="sekcja-lokalnie">
       ${naAndroidzie ? `
@@ -155,7 +159,7 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
     if (panel.hidden) { przerwijDyktowanie(); return; }
     pokazTryb();
     if (naAndroidzie && wTauri) { void usunStaryModel().then(odswiezTelefon); void odswiezMowe(); }
-    else if (!naAndroidzie) { void odswiezOllame(); void odswiezMowePc(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
+    else if (!naAndroidzie) { void odswiezOllame(); void odswiezMowePc(); void odswiezMikrofony(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
   });
   el('zamknij').addEventListener('click', () => { panel.hidden = true; przerwijDyktowanie(); });
 
@@ -242,6 +246,20 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
     if (s.pobiera) odswiezanieMowy ??= window.setInterval(() => void odswiezMowePc(), 1000);
     else if (odswiezanieMowy) { clearInterval(odswiezanieMowy); odswiezanieMowy = undefined; }
   }
+  async function odswiezMikrofony(): Promise<void> {
+    const wybor = panel.querySelector<HTMLSelectElement>('[data-a="mikrofon"]');
+    if (!wybor) return;
+    try {
+      const lista = await listaMikrofonow();
+      const wybrany = ustawienia().mikrofon ?? '';
+      wybor.innerHTML = '<option value="">Domyślny mikrofon systemu</option>' +
+        lista.map((m) => `<option value="${escHtml(m.id)}" ${m.id === wybrany ? 'selected' : ''}>${escHtml(m.nazwa)}</option>`).join('');
+    } catch { /* bez listy: zostaje domyślny */ }
+  }
+  panel.querySelector('[data-a="mikrofon"]')?.addEventListener('change', (e) => {
+    zapiszUstawienia({ mikrofon: (e.target as HTMLSelectElement).value || undefined });
+  });
+
   panel.querySelector('[data-a="pobierz-mowe-pc"]')?.addEventListener('click', async () => {
     try { await pobierzMoweKomputera(); } catch (e) { panel.querySelector('[data-a="stan-mowy-pc"]')!.textContent = opisBledu(e); }
     void odswiezMowePc();

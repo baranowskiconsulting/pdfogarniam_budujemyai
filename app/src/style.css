@@ -233,3 +233,10 @@ html, body { margin: 0; height: 100%; }
 .szkice-lista { display: flex; flex-direction: column; gap: 8px; }
 .szkic { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 10px; background: var(--tlo); border-radius: 10px; flex-wrap: wrap; }
 .ai-wynik { white-space: normal; }
+
+/* czat na całą stronę (przycisk ⛶ obok ✕) */
+.czat.pelny { position: absolute; inset: 0; width: auto; height: auto; z-index: 25; border-left: 0; border-radius: 0; box-shadow: none; }
+.czat.pelny .czat-lista { padding: 16px max(16px, calc((100% - 860px) / 2)); }
+.czat.pelny .czat-podpowiedzi, .czat.pelny .czat-pole { padding-left: max(12px, calc((100% - 860px) / 2)); padding-right: max(12px, calc((100% - 860px) / 2)); }
+.czat-naglowek > span { display: flex; gap: 6px; align-items: flex-start; flex-shrink: 0; }
+.czat-pole [data-a="stan-mowy"]:empty { display: none; }

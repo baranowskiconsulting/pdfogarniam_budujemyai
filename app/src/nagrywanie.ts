@@ -2,22 +2,58 @@
  * Nagrywanie z mikrofonu do pliku WAV 16 kHz mono 16-bit (format, którego potrzebuje Whisper).
  * Dźwięk zostaje na komputerze: bajty idą tylko do lokalnego programu whisper-cli.
  */
-export interface Nagranie { zatrzymaj(): Promise<Uint8Array>; anuluj(): void }
+export interface Nagranie {
+  /** WAV i największa głośność w nagraniu (0–1): blisko 0 = mikrofon nic nie słyszał. */
+  zatrzymaj(): Promise<{ wav: Uint8Array; maks: number }>;
+  anuluj(): void;
+  /** Nazwa mikrofonu, z którego nagrywamy. */
+  mikrofon: string;
+}
+
+export interface Mikrofon { id: string; nazwa: string }
+
+/** Mikrofony w systemie (nazwy są znane dopiero po zgodzie na mikrofon). */
+export async function listaMikrofonow(): Promise<Mikrofon[]> {
+  const urz = await navigator.mediaDevices.enumerateDevices();
+  return urz
+    // bez „Stereomix” (to dźwięk z głośników, nie mikrofon)
+    .filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications' && !/stereo ?mix/i.test(d.label))
+    .map((d, i) => ({ id: d.deviceId, nazwa: d.label || `Mikrofon ${i + 1}` }));
+}
+
+export interface OpcjeNagrania {
+  /** deviceId mikrofonu; puste = domyślny mikrofon systemu. */
+  urzadzenie?: string;
+  poLimicie?: () => void;
+  /** Bieżąca głośność 0–1 (kilka razy na sekundę) — do wskaźnika „słyszę Cię”. */
+  poziom?: (p: number) => void;
+}
 
 const CEL_HZ = 16_000;
 
 /** Najdłużej 90 s nagrania: rozpoznawanie na słabszym komputerze musi zmieścić się w 2 minutach. */
 const MAKS_SEKUND = 90;
 
-export async function nagrywaj(poLimicie?: () => void): Promise<Nagranie> {
-  const strumien = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-  });
+export async function nagrywaj(opcje: OpcjeNagrania = {}): Promise<Nagranie> {
+  const dzwiek = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  let strumien: MediaStream;
+  try {
+    strumien = await navigator.mediaDevices.getUserMedia({
+      audio: opcje.urzadzenie ? { ...dzwiek, deviceId: { exact: opcje.urzadzenie } } : dzwiek,
+    });
+  } catch (e) {
+    if (!opcje.urzadzenie) throw e;
+    // wybranego mikrofonu już nie ma (odłączony): bierzemy domyślny
+    strumien = await navigator.mediaDevices.getUserMedia({ audio: dzwiek });
+  }
+  const mikrofon = strumien.getAudioTracks()[0]?.label ?? 'mikrofon';
   let kontekst: AudioContext;
   let zrodlo: MediaStreamAudioSourceNode;
   let procesor: ScriptProcessorNode;
   try {
     kontekst = new AudioContext();
+    // po oczekiwaniu na zgodę kontekst bywa wstrzymany (zasady autoodtwarzania) — wtedy nagrywałby ciszę
+    if (kontekst.state === 'suspended') await kontekst.resume();
     zrodlo = kontekst.createMediaStreamSource(strumien);
     // ScriptProcessor jest przestarzały, ale działa wszędzie (WebView2, WebView Androida) bez osobnego pliku workletu
     procesor = kontekst.createScriptProcessor(4096, 1, 1);
@@ -28,12 +64,19 @@ export async function nagrywaj(poLimicie?: () => void): Promise<Nagranie> {
   const kawalki: Float32Array[] = [];
   let probek = 0;
   let limit = false;
+  let maks = 0;
+  let ostatniPoziom = 0;
   procesor.onaudioprocess = (e) => {
     if (probek >= MAKS_SEKUND * kontekst.sampleRate) {
-      if (!limit) { limit = true; poLimicie?.(); }
+      if (!limit) { limit = true; opcje.poLimicie?.(); }
       return;
     }
     const k = new Float32Array(e.inputBuffer.getChannelData(0));
+    let szczyt = 0;
+    for (let i = 0; i < k.length; i++) { const a = Math.abs(k[i]); if (a > szczyt) szczyt = a; }
+    if (szczyt > maks) maks = szczyt;
+    const teraz = performance.now();
+    if (opcje.poziom && teraz - ostatniPoziom > 150) { ostatniPoziom = teraz; opcje.poziom(szczyt); }
     probek += k.length;
     kawalki.push(k);
   };
@@ -48,6 +91,7 @@ export async function nagrywaj(poLimicie?: () => void): Promise<Nagranie> {
   };
 
   return {
+    mikrofon,
     anuluj: sprzatnij,
     async zatrzymaj() {
       const hz = kontekst.sampleRate;
@@ -56,7 +100,7 @@ export async function nagrywaj(poLimicie?: () => void): Promise<Nagranie> {
       const calosc = new Float32Array(dlugosc);
       let p = 0;
       for (const k of kawalki) { calosc.set(k, p); p += k.length; }
-      return doWav(przeprobkuj(calosc, hz, CEL_HZ), CEL_HZ);
+      return { wav: doWav(przeprobkuj(calosc, hz, CEL_HZ), CEL_HZ), maks };
     },
   };
 }

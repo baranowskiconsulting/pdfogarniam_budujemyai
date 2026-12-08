@@ -12,6 +12,8 @@ export interface Ustawienia {
   modelClaude: string;
   /** Czy użytkownik przeczytał informację RODO (pokazujemy ją przy pierwszym wyborze Claude). */
   rodoPrzeczytane: boolean;
+  /** Mikrofon do dyktowania na komputerze (deviceId); pusty = domyślny systemu. */
+  mikrofon?: string;
 }
 
 export const naAndroidzie = /Android/i.test(navigator.userAgent);

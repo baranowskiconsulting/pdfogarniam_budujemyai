@@ -27,6 +27,7 @@ export function uruchomCzat(): void {
       <div><strong>Czat z dokumentem</strong><div class="info" data-a="kto"></div></div>
       <span>
         <button type="button" class="przycisk maly" data-a="wyczysc" title="Nowa rozmowa">Wyczyść</button>
+        <button type="button" class="przycisk maly" data-a="powieksz" title="Czat na całą stronę" aria-label="Czat na całą stronę">⛶</button>
         <button type="button" class="przycisk maly" data-a="zamknij" aria-label="Zamknij czat">✕</button>
       </span>
     </div>
@@ -38,6 +39,7 @@ export function uruchomCzat(): void {
     </div>
     <div class="czat-pole">
       <textarea data-a="pytanie" rows="2" placeholder="Zapytaj o dokument…"></textarea>
+      <div class="info" data-a="stan-mowy" aria-live="polite"></div>
       <div class="wiersz">
         <button type="button" class="przycisk" data-a="dyktuj">🎤</button>
         <button type="button" class="przycisk akcent" data-a="wyslij">Wyślij</button>
@@ -73,8 +75,18 @@ export function uruchomCzat(): void {
   });
   q('zamknij').addEventListener('click', () => { panel.hidden = true; przerwijDyktowanie(); });
   q('wyczysc').addEventListener('click', () => { historia = []; rysuj(); });
+  // czat na całą stronę i z powrotem (komputer i telefon)
+  q('powieksz').addEventListener('click', () => {
+    const pelny = panel.classList.toggle('pelny');
+    const b = q<HTMLButtonElement>('powieksz');
+    b.textContent = pelny ? '🗗' : '⛶';
+    b.title = pelny ? 'Zmniejsz czat' : 'Czat na całą stronę';
+    b.setAttribute('aria-label', b.title);
+    lista.scrollTop = lista.scrollHeight;
+  });
   q('dyktuj').addEventListener('click', async () => {
-    try { await dyktuj(pole, (t) => { kto.textContent = t; }, q<HTMLButtonElement>('dyktuj')); } catch (e) { kto.textContent = `Dyktowanie: ${opisBledu(e)}`; }
+    const stanMowy = q<HTMLElement>('stan-mowy');
+    try { await dyktuj(pole, (t) => { stanMowy.textContent = t; }, q<HTMLButtonElement>('dyktuj')); } catch (e) { stanMowy.textContent = `Dyktowanie: ${opisBledu(e)}`; }
   });
   pole.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !/Android/i.test(navigator.userAgent)) { e.preventDefault(); void wyslij(); }
