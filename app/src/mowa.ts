@@ -68,7 +68,11 @@ export async function dyktuj(
     const tekst = await invoke<string>('mowa_komputer_rozpoznaj', wav);
     return dopisz(pole, tekst, status);
   }
-  if (startuje) return ''; // drugie kliknięcie w trakcie pytania o mikrofon: nie otwieraj drugiego
+  if (startuje) {
+    // drugie kliknięcie w trakcie pytania o mikrofon: nie otwieraj drugiego, ale powiedz, na co czekamy
+    status?.('Czekam na dostęp do mikrofonu. Jeśli widzisz pytanie o zgodę (może być pod innymi oknami), kliknij „Zezwól”.');
+    return '';
+  }
   startuje = true;
   try {
     return await zacznij(pole, status, przycisk);
@@ -93,6 +97,7 @@ async function zacznij(
     return '';
   }
   try {
+    status?.('Włączam mikrofon… Jeśli pojawi się pytanie o zgodę, kliknij „Zezwól”.');
     trwa = {
       nagranie: await nagrywaj({
         urzadzenie: ustawienia().mikrofon,
