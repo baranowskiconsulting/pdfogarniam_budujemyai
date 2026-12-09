@@ -2,7 +2,7 @@
 
 Darmowa aplikacja **BudujemyAI** do otwierania i edycji plików PDF oraz zamiany dokumentów (Word, OpenOffice, Dokumenty Google, Markdown) na PDF. Działa **na Twoim urządzeniu**: bez konta, bez chmury, bez wysyłania dokumentów gdziekolwiek.
 
-Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogarniam.pl)** (strona w przygotowaniu).
+Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogarniam.pl)** (wersja próbna 0.1.0: Windows i Android).
 
 > **Stan:** etap 0 (próby technologii). Repozytorium jest prywatne; w przyszłości zostanie otwarte na licencji Apache 2.0. Plan i postęp: [`docs/plan.md`](docs/plan.md).
 
