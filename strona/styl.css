@@ -8,12 +8,12 @@
   --fg: #17171a;
   --muted: #5d5c66;
   --line: #d9d6cf;
-  --accent: #c94a06;
+  --accent: #b03f04;
   --accent-soft: #fff1e8;
   --accent-fg: #ffffff;
   --ok: #1d7a4a;
   --ok-soft: #dff2e7;
-  --warn: #9a6200;
+  --warn: #8a5700;
   --warn-soft: #fbefd6;
   --bad: #c4314b;
   --bad-soft: #fbe5e8;
@@ -51,10 +51,10 @@ body {
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
 h1 { font-size: clamp(2rem, 3.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; }
 h2 { font-size: clamp(1.5rem, 3vw, 2.05rem); font-weight: 750; letter-spacing: -0.01em; }
-h3 { font-size: 1.12rem; font-weight: 650; }
+h3, h4 { font-size: 1.12rem; font-weight: 650; }
 p { margin: 0; }
 code, kbd, .mono { font-family: var(--font-mono); font-size: 0.86em; }
 code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }

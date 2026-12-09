@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>pdfogarniam — edytor PDF z AI, które zostaje na Twoim urządzeniu</title>
+<title>pdfogarniam — edytor PDF z AI, które może działać w całości na Twoim urządzeniu</title>
 <meta name="description" content="Bezpłatna aplikacja na Windows i Androida: poprawiasz tekst w PDF, zaznaczasz fragment i mówisz AI, co zmienić, pytasz dokument o kwoty i terminy. AI może działać w całości na komputerze albo telefonie.">
 <meta property="og:title" content="pdfogarniam — edytor PDF z AI na Twoim urządzeniu">
-<meta property="og:description" content="Edytuj PDF-y i rozmawiaj z nimi. Lokalne AI na komputerze i telefonie, dyktowanie bez internetu, bez konta.">
+<meta property="og:description" content="Edytuj PDF-y i rozmawiaj z nimi. Lokalne AI na komputerze i telefonie, dyktowanie na urządzeniu, bez konta.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pdfogarniam.pl/">
 <meta property="og:image" content="https://pdfogarniam.pl/img/komputer-ai-go.webp">
@@ -42,7 +42,7 @@
   <section class="hero">
     <div class="hero-text">
       <p class="eyebrow">Bezpłatna aplikacja · Windows i Android · wersja próbna</p>
-      <h1>Edytuj PDF-y i rozmawiaj z nimi. Dokument zostaje na Twoim urządzeniu.</h1>
+      <h1>Edytuj PDF-y i rozmawiaj z nimi. W trybie lokalnym dokument nie opuszcza Twojego urządzenia.</h1>
       <p class="lead">pdfogarniam otwiera PDF i pozwala poprawić tekst, dopisać nowy, zaczernić dane i dodać komentarze. Zaznaczasz fragment, mówisz albo piszesz, co zmienić, i klikasz <b>AI GO</b>. Czat odpowiada na pytania o dokument tylko na podstawie jego treści. AI może działać w całości na Twoim komputerze albo telefonie.</p>
       <div class="przyciski">
         <button class="btn btn-glowny" data-pobierz>
@@ -54,7 +54,7 @@
       <p class="pod-przyciskiem">Windows 10/11 i Android · wersja <span data-wersja>0.1.0</span> · bez konta, bez opłat</p>
       <div class="chips">
         <span class="chip">AI na urządzeniu</span>
-        <span class="chip">dyktowanie bez internetu</span>
+        <span class="chip">dyktowanie na urządzeniu</span>
         <span class="chip">bez konta</span>
         <span class="chip">bez cookies i śledzenia</span>
       </div>
@@ -93,12 +93,12 @@
       <div class="card">
         <div class="ik"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg></div>
         <h3>Czat z dokumentem</h3>
-        <p>„Wypisz kwoty i terminy”, „kto jest stroną umowy?”. Odpowiedź tylko z treści pliku, z numerem strony. Czego nie ma w PDF, tego nie zmyśla.</p>
+        <p>„Wypisz kwoty i terminy”, „kto jest stroną umowy?”. Model ma polecenie odpowiadać tylko z treści pliku, z numerem strony, a gdy czegoś nie ma — powiedzieć „Nie ma tego w dokumencie”. Może się jednak pomylić, więc sprawdzaj odpowiedzi. Skany bez warstwy tekstowej (bez OCR) nie są jeszcze obsługiwane.</p>
       </div>
       <div class="card">
         <div class="ik"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
-        <h3>Dyktowanie bez internetu</h3>
-        <p>Komentarze i polecenia możesz mówić. Na komputerze rozpoznaje je Whisper, na telefonie rozpoznawanie mowy w Androidzie. Nagranie nie wychodzi z urządzenia.</p>
+        <h3>Dyktowanie na urządzeniu</h3>
+        <p>Komentarze i polecenia możesz mówić. Na komputerze rozpoznaje je Whisper, na telefonie rozpoznawanie mowy w Androidzie (wymaga polskiego pakietu mowy offline w telefonie). Nagranie nie wychodzi z urządzenia.</p>
       </div>
       <div class="card">
         <div class="ik"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="6" rx="1"/><path d="M4 4h16M4 20h10"/></svg></div>
@@ -149,7 +149,7 @@
     </div>
     <div class="table-box">
       <table>
-        <thead><tr><th>Gdzie</th><th>Model</th><th>Zmierzona dokładność</th><th>Dane</th></tr></thead>
+        <thead><tr><th>Gdzie</th><th>Model</th><th>Rozpoznawanie poleceń (pomiar)</th><th>Dane</th></tr></thead>
         <tbody>
           <tr><td>Telefon z Androidem (np. Samsung S24)</td><td>Gemma 4 E4B, 3,7 GB, pobierana raz w aplikacji</td><td><span class="pill ok">95%</span> poprawnych poleceń (przedział 88,8–97,8%), ok. 4 s</td><td><span class="pill ok">zostają w telefonie</span></td></tr>
           <tr><td>Komputer z Ollamą</td><td>model z Ollamy, polecany Gemma 4 E4B</td><td><span class="pill ok">92%</span> (85–96%), ok. 0,3 s z kartą graficzną</td><td><span class="pill ok">zostają w komputerze</span></td></tr>
@@ -157,7 +157,7 @@
         </tbody>
       </table>
     </div>
-    <p class="pod-przyciskiem">Pomiary z grudnia 2026 na 100 polskich poleceniach (usuń stronę, zaczernij PESEL, zamień tekst, pytania doprecyzowujące, próby „ukrytych poleceń” w treści). Wynik to odsetek odpowiedzi w pełni poprawnych.</p>
+    <p class="pod-przyciskiem">Pomiary z grudnia 2026 na 100 polskich poleceniach dla całego dokumentu (usuń stronę, zaczernij PESEL, zamień tekst, pytania doprecyzowujące, próby „ukrytych poleceń” w treści) — telefon Samsung S24, komputer z kartą graficzną RTX 5060 Ti. Wynik to odsetek odpowiedzi w pełni poprawnych. Pokazuje, jak dobrze model rozumie polskie polecenia; w aplikacji polecenia dla całego dokumentu wykonuje obecnie tylko Claude, a AI GO i czatu jeszcze osobno nie mierzyliśmy.</p>
     <div class="funkcja">
       <div class="ramka ramka-uwaga">
         <p class="eyebrow">Informacja (RODO)</p>
@@ -176,10 +176,10 @@
     <div class="req">
       <div><b>Windows 10 lub 11 (64-bit)</b><span>Instalator dla Twojego konta, bez uprawnień administratora.</span></div>
       <div><b>Android 12 lub nowszy</b><span>Do lokalnego AI ok. 8 GB RAM (np. Samsung S24) i 4 GB wolnego miejsca.</span></div>
-      <div><b>Ollama (opcjonalnie)</b><span>Bezpłatna, z ollama.com — do AI w całości na komputerze. Bez niej działa edycja, a AI może robić Claude.</span></div>
+      <div><b>Ollama (opcjonalnie)</b><span>Bezpłatna, z ollama.com — do AI w całości na komputerze. Polecany model Gemma 4 E4B: ok. 6,6 GB na dysku i najlepiej 16 GB RAM. Bez Ollamy działa edycja, a AI może robić Claude.</span></div>
       <div><b>Claude Code (opcjonalnie)</b><span>Do trybu Claude, z Twoim kontem Claude.</span></div>
-      <div><b>Mikrofon</b><span>Do dyktowania. Na komputerze rozpoznawanie mowy pobierasz raz w aplikacji (ok. 0,5 GB).</span></div>
-      <div><b>Bez konta i bez internetu</b><span>Internet jest potrzebny tylko do pobrania aplikacji i modeli.</span></div>
+      <div><b>Mikrofon</b><span>Do dyktowania. Na komputerze rozpoznawanie mowy pobierasz raz w aplikacji (ok. 0,5 GB); wymaga pakietu Microsoft Visual C++ 2015–2022, który ma większość komputerów.</span></div>
+      <div><b>Bez konta</b><span>Internet jest potrzebny do pobrania aplikacji i modeli oraz w trybie Claude. W trybie lokalnym praca z dokumentem działa bez internetu.</span></div>
     </div>
   </section>
 
@@ -193,17 +193,17 @@
       <div>
         <h3 class="nad-krokami">Windows</h3>
         <ol class="kroki">
-          <li><h3>Pobierz instalator</h3><p>Kliknij „Pobierz wersję próbną” i zaakceptuj regulamin oraz politykę prywatności.</p></li>
-          <li><h3>Uruchom go</h3><p>Wersja próbna nie ma jeszcze płatnego podpisu, więc Windows może pokazać „System Windows ochronił ten komputer”. Kliknij <b>Więcej informacji → Uruchom mimo to</b>.</p></li>
-          <li><h3>Otwieraj PDF-y</h3><p>Aplikacja pojawi się w „Otwórz za pomocą” dla plików PDF. Domyślny program do PDF zostaje bez zmian.</p></li>
+          <li><h4>Pobierz instalator</h4><p>Kliknij „Pobierz wersję próbną” i zaakceptuj regulamin oraz politykę prywatności.</p></li>
+          <li><h4>Uruchom go</h4><p>Wersja próbna nie ma jeszcze płatnego podpisu, więc Windows może pokazać „System Windows ochronił ten komputer”. Kliknij <b>Więcej informacji → Uruchom mimo to</b>.</p></li>
+          <li><h4>Otwieraj PDF-y</h4><p>Aplikacja pojawi się w „Otwórz za pomocą” dla plików PDF. Domyślny program do PDF zostaje bez zmian.</p></li>
         </ol>
       </div>
       <div>
         <h3 class="nad-krokami">Android</h3>
         <ol class="kroki">
-          <li><h3>Pobierz APK na telefonie</h3><p>Otwórz tę stronę w telefonie i pobierz plik. Przeglądarka zapyta o zgodę na instalację aplikacji z tego źródła — zezwól.</p></li>
-          <li><h3>Zainstaluj</h3><p>Stuknij pobrany plik i „Zainstaluj”.</p></li>
-          <li><h3>Pobierz model AI</h3><p>W aplikacji ⚙ AI → „Pobierz model” (3,7 GB, najlepiej przez Wi-Fi). Potem AI działa bez internetu.</p></li>
+          <li><h4>Pobierz APK na telefonie</h4><p>Otwórz tę stronę w telefonie i pobierz plik. Przeglądarka zapyta o zgodę na instalację aplikacji z tego źródła — zezwól.</p></li>
+          <li><h4>Zainstaluj</h4><p>Stuknij pobrany plik i „Zainstaluj”.</p></li>
+          <li><h4>Pobierz model AI</h4><p>W aplikacji ⚙ AI → „Pobierz model” (3,7 GB, najlepiej przez Wi-Fi). Potem AI działa bez internetu.</p></li>
         </ol>
       </div>
     </div>
@@ -247,7 +247,7 @@
       <details><summary>Czy to naprawdę bezpłatne?</summary><p>Tak. pdfogarniam jest bezpłatny, bez konta i bez reklam. To wersja próbna: działa, ale może mieć błędy, a kolejne wersje mogą się różnić.</p></details>
       <details><summary>Czy aplikacja zmienia mój oryginalny plik?</summary><p>Nie. Zmiany robisz w otwartym dokumencie, a „Pobierz PDF” zapisuje nowy plik (np. <code>umowa-zmieniony.pdf</code>). Możesz też zapisać szkic w aplikacji i dokończyć później.</p></details>
       <details><summary>Jak działa poprawianie tekstu w PDF?</summary><p>Metodą „zakryj i wpisz”: stary fragment jest trwale usuwany z pliku, a nowy wpisany w to samo miejsce czcionką z dokumentu. Reszta linii przesuwa się razem z nim. Cały akapit się jeszcze nie przelewa — gdy nowy tekst nie mieści się do marginesu, aplikacja to zaznaczy.</p></details>
-      <details><summary>Czy AI może zrobić coś z dokumentem bez mojej zgody?</summary><p>Nie. AI GO pokazuje propozycję, którą zatwierdzasz. Polecenia dla całego dokumentu (tylko Claude) wyświetlają listę zmian, a zmiany usuwające coś z pliku są oznaczone. Numery PESEL, NIP czy IBAN wyszukuje kod aplikacji z kontrolą sum, a nie model.</p></details>
+      <details><summary>Czy AI może zrobić coś z dokumentem bez mojej zgody?</summary><p>Nie. AI GO pokazuje propozycję, którą zatwierdzasz. Polecenia dla całego dokumentu (tylko Claude) wyświetlają listę zmian, a zmiany usuwające coś z pliku są oznaczone. Numery PESEL i NIP wyszukuje kod aplikacji z kontrolą sum, a numery kont (IBAN z prefiksem kraju, np. PL) — według wzorca, a nie model. Po zaczernieniu zawsze sprawdź dokument.</p></details>
       <details><summary>Windows pokazuje „System Windows ochronił ten komputer”.</summary><p>Tak bywa przy plikach pobranych z internetu, które nie mają płatnego podpisu. Kliknij „Więcej informacji”, potem „Uruchom mimo to”. Sumę kontrolną SHA-256 instalatora znajdziesz w oknie pobierania.</p></details>
       <details><summary>Android nie chce zainstalować pliku.</summary><p>Zezwól przeglądarce na instalowanie aplikacji (Ustawienia → Aplikacje → przeglądarka → „Instalowanie nieznanych aplikacji”). Jeśli masz starszą wersję próbną pdfogarniam z innego źródła, najpierw ją odinstaluj.</p></details>
       <details><summary>Dyktowanie na komputerze nic nie wpisuje.</summary><p>Przy pierwszym użyciu 🎤 aplikacja pyta o dostęp do mikrofonu — okienko może schować się pod innymi oknami; kliknij „Zezwól”. W ⚙ AI → „Mikrofon” wybierz ten, do którego mówisz (np. mikrofon w kamerze): mikrofony wirtualne, np. NVIDIA Broadcast bez włączonego programu, dają ciszę. Podczas nagrywania pod polem ruszają się kreski poziomu — jeśli stoją, aplikacja nie słyszy głosu.</p></details>
