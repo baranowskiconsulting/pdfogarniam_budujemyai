@@ -75,7 +75,8 @@
   }
 
   // nazwy, rozmiary i sumy kontrolne plików (plik tworzy narzedzia/wydanie.py)
-  const mb = (b) => (b / 1048576).toLocaleString("pl-PL", { maximumFractionDigits: 0 }) + " MB";
+  // rozmiar tak, jak pokaże go system: Android liczy MB po 1 000 000 B, Windows po 1 048 576 B
+  const mb = (b, klucz) => (b / (klucz === "android" ? 1e6 : 1048576)).toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB";
   fetch("pobierz/info.json", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .then((info) => {
@@ -85,9 +86,9 @@
         const p = info[klucz];
         if (!p) continue;
         $(`[data-plik="${klucz}"]`).href = p.url;
-        $(`#info-${klucz}`).textContent = `${p.plik} · ${mb(p.rozmiar)}`;
+        $(`#info-${klucz}`).textContent = `${p.plik} · ${mb(p.rozmiar, klucz)}`;
         $(`#sha-${klucz}`).textContent = p.sha256;
-        for (const el of document.querySelectorAll(`[data-rozmiar="${klucz}"]`)) el.textContent = mb(p.rozmiar);
+        for (const el of document.querySelectorAll(`[data-rozmiar="${klucz}"]`)) el.textContent = mb(p.rozmiar, klucz);
       }
     })
     .catch(() => {});
