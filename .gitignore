@@ -21,3 +21,6 @@ testy/wyniki/log-*.txt
 *.keystore
 keystore.properties
 strona/.vercel
+
+# Wrangler (Cloudflare) — pliki robocze
+.wrangler/
