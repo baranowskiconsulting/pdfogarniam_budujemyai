@@ -1,6 +1,6 @@
 # pdfogarniam
 
-Darmowa aplikacja **BudujemyAI** do otwierania i edycji plików PDF oraz zamiany dokumentów (Word, OpenOffice, Dokumenty Google, Markdown) na PDF. Działa **na Twoim urządzeniu**: bez konta, bez chmury, bez wysyłania dokumentów gdziekolwiek.
+Bezpłatna aplikacja **BudujemyAI**, dzięki której komunikujesz się ze swoim plikiem PDF i wyciągasz z niego potrzebne dane. Edytujesz go ręcznie bądź głosowo z AI, które może działać **w pełni lokalnie na Twoim urządzeniu** (Windows, Android): bez konta i bez wysyłania dokumentów do chmury. Jeśli sam wybierzesz tryb Claude, treść dokumentu trafia do Anthropic. Zamiana dokumentów (Word, OpenOffice, Dokumenty Google, Markdown) na PDF jest w przygotowaniu.
 
 Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogarniam.pl)** (wersja próbna 0.1.0: Windows i Android).
 
