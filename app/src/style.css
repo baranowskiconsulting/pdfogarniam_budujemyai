@@ -176,6 +176,16 @@ html, body { margin: 0; height: 100%; }
 .okno-naglowek { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .okno-tresc { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .okno-tresc > * { flex-shrink: 0; }
+/* okno drukowania: każda opcja w osobnej linii, wygodna do stuknięcia na telefonie */
+.druk-grupa {
+  margin: 0; padding: 8px 12px 10px; border: 1px solid var(--linia); border-radius: 10px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.druk-grupa legend { padding: 0 4px; font-size: 13px; color: var(--tekst-2); }
+.druk-grupa label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 40px; }
+.druk-grupa label > span { flex: 1 1 0; min-width: 0; }
+.druk-grupa input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--akcent); }
+.druk-grupa input[type="text"] { flex: 1 1 140px; min-width: 0; }
 .cytat { margin: 0; padding: 8px 10px; background: var(--tlo); border-left: 3px solid var(--akcent); border-radius: 6px; font-size: 14px; }
 @media (max-width: 640px) {
   .okno-tlo { align-items: flex-end; padding: 0; }

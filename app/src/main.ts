@@ -7,6 +7,7 @@ import { podlaczDokument, ustawPrzegladarke, type Przegladarka } from './dokumen
 import { wykonaj } from './polecenia';
 import { dodajTekstWDowolnymMiejscu, oknoAi, podlaczZaznaczenie, przechwyc, uruchomEdycje, zamienFragment } from './edycja';
 import { zapytajAi } from './silnik-ai';
+import { oknoDruku } from './drukowanie';
 import { oknoSzkicow, zapiszSzkic } from './szkice';
 import { wybierzPdf, zapiszPdf, katalogZeSciezki, sluchajPlikowZSystemu, type OtwartyPlik } from './platforma';
 
@@ -71,7 +72,26 @@ el.config = {
   ],
   // brakujące litery (np. „ż” w okrojonej czcionce z dokumentu) silnik weźmie z Liberation Sans
   engine: { fallbackFonts: [{ key: 'liberation-sans-zapas', url: czcionka('LiberationSans-Regular.ttf') }] },
+  // własne drukowanie (drukowanie.ts): wbudowane idzie przez window.print(), którego Android nie ma
+  commands: [{
+    id: 'pdfogarniam:drukuj',
+    label: 'Drukuj',
+    icon: 'print',
+    shortcut: 'Mod+P',
+    enabled: (k: { documentId: string | null }) => k.documentId != null,
+    run: () => oknoDruku(nazwa, ustawStatus),
+  }],
+  // ikona drukarki zaraz za ikoną miniatur (na komputerze i telefonie), a „Drukuj” w menu dokumentu też nasze
+  layout: (uklad: UkladPaska) => uklad
+    .replace('document:print', 'pdfogarniam:drukuj')
+    .add({ command: 'pdfogarniam:drukuj', importance: 5 }, { to: 'main', group: 'view', after: 'panel:thumbnails' }),
 };
+
+/** To, czego używamy z układu pasków przeglądarki PDF (`Layout` z @embedpdf/core-ui). */
+interface UkladPaska {
+  replace(id: string, item: string): UkladPaska;
+  add(item: { command: string; importance?: number }, gdzie: { to: string; group?: string; after?: string }): UkladPaska;
+}
 
 uruchomPanelAi({
   zapisz: (bez) => zapisz(bez),

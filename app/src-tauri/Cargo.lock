@@ -2419,8 +2419,9 @@ dependencies = [
 
 [[package]]
 name = "pdfogarniam"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
+ "base64 0.23.1",
  "log",
  "reqwest",
  "serde",
@@ -2432,6 +2433,7 @@ dependencies = [
  "tauri-plugin-fs",
  "tauri-plugin-log",
  "tokio",
+ "windows",
  "zip",
 ]
 

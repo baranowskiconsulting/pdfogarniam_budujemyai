@@ -1,4 +1,5 @@
 mod ai;
+mod druk;
 mod mowa;
 
 use std::sync::Mutex;
@@ -19,13 +20,15 @@ struct PlikZSystemu {
   sciezka: Option<String>,
 }
 
-/// Wtyczki Kotlin w projekcie Androida (`PlikiPlugin.kt`, `ModelPlugin.kt`, `MowaPlugin.kt`).
+/// Wtyczki Kotlin w projekcie Androida (`PlikiPlugin.kt`, `ModelPlugin.kt`, `MowaPlugin.kt`, `DrukPlugin.kt`).
 #[cfg(target_os = "android")]
 struct Android(tauri::plugin::PluginHandle<tauri::Wry>);
 #[cfg(target_os = "android")]
 struct AndroidModel(tauri::plugin::PluginHandle<tauri::Wry>);
 #[cfg(target_os = "android")]
 struct AndroidMowa(tauri::plugin::PluginHandle<tauri::Wry>);
+#[cfg(target_os = "android")]
+struct AndroidDruk(tauri::plugin::PluginHandle<tauri::Wry>);
 
 /// Każda klasa Kotlin musi mieć własną wtyczkę Rust: uchwyt kieruje polecenia do klasy
 /// zarejestrowanej pod nazwą wtyczki, więc druga rejestracja pod tą samą nazwą nadpisałaby pierwszą.
@@ -53,6 +56,15 @@ fn wtyczki_androida(b: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry>
       .setup(|_app, _api| {
         #[cfg(target_os = "android")]
         _app.manage(AndroidMowa(_api.register_android_plugin("pl.pdfogarniam.app", "MowaPlugin")?));
+        Ok(())
+      })
+      .build(),
+  )
+  .plugin(
+    tauri::plugin::Builder::<tauri::Wry>::new("druk")
+      .setup(|_app, _api| {
+        #[cfg(target_os = "android")]
+        _app.manage(AndroidDruk(_api.register_android_plugin("pl.pdfogarniam.app", "DrukPlugin")?));
         Ok(())
       })
       .build(),
@@ -226,7 +238,14 @@ pub fn run() {
       ai::ai_claude,
       mowa::mowa_komputer_stan,
       mowa::mowa_komputer_pobierz,
-      mowa::mowa_komputer_rozpoznaj
+      mowa::mowa_komputer_rozpoznaj,
+      druk::druk_rozpocznij,
+      druk::druk_strona,
+      druk::druk_pas,
+      druk::druk_strona_koniec,
+      druk::druk_zakoncz,
+      druk::druk_anuluj,
+      druk::drukuj_pdf
     ])
     .setup(|app| {
       if cfg!(debug_assertions) {

@@ -1,6 +1,6 @@
 [package]
 name = "pdfogarniam"
-version = "0.1.0"
+version = "0.1.1"
 description = "pdfogarniam - edytor PDF z lokalnym AI"
 authors = ["Daniel Baranowski, BudujemyAI"]
 license = "Apache-2.0"
@@ -25,6 +25,7 @@ tauri = { version = "2.13.0", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
+base64 = "0.23"
 
 # AI na komputerze (Ollama na 127.0.0.1 i Claude Code) i rozpoznawanie mowy (whisper.cpp).
 # TLS (rustls) tylko do jednorazowego pobrania whispera i modelu ze stałych adresów https.
@@ -33,3 +34,7 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "rus
 tokio = { version = "1", features = ["process", "io-util", "time", "fs"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 sha2 = "0.11"
+
+# Drukowanie na Windows: systemowe okno drukowania i rozdzielczość drukarki (600/1200 dpi), strony przez GDI.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Printing", "Win32_Storage_Xps", "Win32_System_Memory", "Win32_UI_Controls_Dialogs"] }

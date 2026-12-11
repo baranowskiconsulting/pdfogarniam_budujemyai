@@ -1,16 +1,16 @@
 {
-  "wersja": "0.1.0",
-  "data": "2026-12-09",
+  "wersja": "0.1.1",
+  "data": "2026-12-11",
   "windows": {
-    "plik": "pdfogarniam_0.1.0_x64-setup.exe",
-    "url": "https://pobierz.pdfogarniam.pl/0.1.0/pdfogarniam_0.1.0_x64-setup.exe",
-    "rozmiar": 10891038,
-    "sha256": "f3681cbf714d496c81fac8274712546ac25f02d670c038455dd3d30905d6971a"
+    "plik": "pdfogarniam_0.1.1_x64-setup.exe",
+    "url": "https://pobierz.pdfogarniam.pl/0.1.1/pdfogarniam_0.1.1_x64-setup.exe",
+    "rozmiar": 10914584,
+    "sha256": "6019c1145a1c995dcbd8858c346e70d366e13b37aaa1f599a6db253a33fee81f"
   },
   "android": {
-    "plik": "pdfogarniam_0.1.0_arm64.apk",
-    "url": "https://pobierz.pdfogarniam.pl/0.1.0/pdfogarniam_0.1.0_arm64.apk",
-    "rozmiar": 48101498,
-    "sha256": "0e50ece83c43d08a22144d6e1e1b4611e74c69da3300e081de0bbd00404946d9"
+    "plik": "pdfogarniam_0.1.1_arm64.apk",
+    "url": "https://pobierz.pdfogarniam.pl/0.1.1/pdfogarniam_0.1.1_arm64.apk",
+    "rozmiar": 48330870,
+    "sha256": "8723fa685d83ad8c32eb42b9505ff85ca53fe87c8bd5a4b351a2a6404bd175c6"
   }
 }

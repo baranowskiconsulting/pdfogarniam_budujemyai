@@ -255,7 +255,11 @@ export function znajdzWzorzec(w: string, tekst: string): string[] {
     // PDF-y często mają twarde spacje (U+00A0) między grupami cyfr
     case 'telefon': return wszystkie(/(?:\+48[  ]?)?(?<!\d)\d{3}[  -]?\d{3}[  -]?\d{3}(?!\d)/g);
     case 'email': return wszystkie(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g);
-    case 'IBAN': return wszystkie(/\b[A-Z]{2}\d{2}(?:[  ]?\d{4}){4,7}(?:[  ]?\d{1,4})?/g);
+    // z kodem kraju (PL61 1090 …) albo polski numer bez „PL” (26 cyfr, np. 61 1090 1014 …); zawsze z sumą kontrolną
+    case 'IBAN': return [
+      ...wszystkie(/\b[A-Z]{2}\d{2}(?:[ \u00a0]?\d{4}){4,7}(?:[ \u00a0]?\d{1,4})?/g).filter((x) => ibanOk(x)),
+      ...wszystkie(/(?<![\dA-Za-z])\d{2}(?:[ \u00a0]?\d{4}){6}(?!\d)/g).filter((x) => ibanOk('PL' + x)),
+    ];
     default: return [];
   }
 }
@@ -264,6 +268,18 @@ function peselOk(p: string): boolean {
   const w = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3];
   const s = w.reduce((a, x, i) => a + x * Number(p[i]), 0);
   return (10 - (s % 10)) % 10 === Number(p[10]);
+}
+
+/** Suma kontrolna IBAN (ISO 13616, mod 97): kod kraju i cyfry kontrolne na koniec, litery na liczby. */
+export function ibanOk(iban: string): boolean {
+  const z = iban.replace(/[\s\u00a0]/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(z)) return false;
+  let reszta = 0;
+  for (const c of z.slice(4) + z.slice(0, 4)) {
+    const liczba = c >= 'A' ? String(c.charCodeAt(0) - 55) : c;
+    for (const cyfra of liczba) reszta = (reszta * 10 + Number(cyfra)) % 97;
+  }
+  return reszta === 1;
 }
 
 function nipOk(n: string): boolean {
