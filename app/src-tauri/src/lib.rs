@@ -214,6 +214,21 @@ fn dodaj_i_powiadom(app: &AppHandle, pliki: Vec<FilePath>) {
   let _ = app.emit("pliki-z-systemu", ());
 }
 
+/// Okno 1280×860 nie mieści się na ekranach z powiększeniem (np. 1920×1080 przy 150% to ok. 1280×720):
+/// dół okna — pasek „Komentarz / AI GO” i pole czatu — wypadał poza ekran. Gdy okno jest większe niż
+/// obszar roboczy monitora (bez paska zadań), otwieramy je zmaksymalizowane; inaczej na środku.
+#[cfg(desktop)]
+fn dopasuj_okno(app: &AppHandle) {
+  let Some(okno) = app.get_webview_window("main") else { return };
+  let (Ok(Some(monitor)), Ok(rozmiar)) = (okno.current_monitor(), okno.outer_size()) else { return };
+  let obszar = monitor.work_area().size;
+  if rozmiar.width > obszar.width || rozmiar.height > obszar.height {
+    let _ = okno.maximize();
+  } else {
+    let _ = okno.center();
+  }
+}
+
 /// Argumenty wiersza poleceń (Windows: dwuklik na pliku PDF przekazuje jego ścieżkę).
 fn pliki_z_argumentow() -> Vec<FilePath> {
   std::env::args()
@@ -262,6 +277,8 @@ pub fn run() {
         )?;
       }
       dodaj_i_powiadom(app.handle(), pliki_z_argumentow());
+      #[cfg(desktop)]
+      dopasuj_okno(app.handle());
       Ok(())
     })
     .build(tauri::generate_context!())

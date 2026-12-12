@@ -4,7 +4,7 @@ Bezpłatna aplikacja **BudujemyAI**, dzięki której komunikujesz się ze swoim 
 
 Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogarniam.pl)** (wersja próbna 0.1.0: Windows i Android).
 
-> **Stan (12.12.2026):** wersja próbna 0.1.2 dla Windows i Androida opublikowana na [pdfogarniam.pl](https://pdfogarniam.pl). Działa: edycja tekstu, AI GO na zaznaczonym fragmencie, czat z dokumentem, tryb lokalny (model Gemma 4 E4B pobierany jednym przyciskiem albo Ollama) albo Claude, szkice, dyktowanie i druk 600/1200 dpi. Bez pobierania AI działa cała edycja. W przygotowaniu: konwersja dokumentów na PDF, Mac i iPhone. Repozytorium jest prywatne; w przyszłości zostanie otwarte na licencji Apache 2.0. Plan i postęp: [`docs/plan.md`](docs/plan.md).
+> **Stan (12.12.2026):** wersja próbna 0.1.3 dla Windows i Androida opublikowana na [pdfogarniam.pl](https://pdfogarniam.pl). Działa: edycja tekstu, AI GO na zaznaczonym fragmencie, czat z dokumentem, tryb lokalny (model Gemma 4 E4B pobierany jednym przyciskiem albo Ollama) albo Claude, szkice, dyktowanie i druk 600/1200 dpi. Bez pobierania AI działa cała edycja. W przygotowaniu: konwersja dokumentów na PDF, Mac i iPhone. Repozytorium jest prywatne; w przyszłości zostanie otwarte na licencji Apache 2.0. Plan i postęp: [`docs/plan.md`](docs/plan.md).
 
 ## Trzy tryby pracy
 

@@ -113,7 +113,7 @@ mod win {
   };
 
   /// Gemma 4 E4B, kwantyzacja Q4_0 od ggml-org (Apache 2.0), przypięta do jednej wersji repozytorium.
-  /// Pomiar 12.12 (100 polskich poleceń, schemat v1): 98% (93–99%), tyle samo co Q4_K_M, a mniejszy.
+  /// Pomiar 12.12 (100 polskich poleceń, schemat v1): bez „myślenia” 95% (89–98%), 1,4 s; z nim 98%, 2,0 s.
   const MODEL: Plik = Plik {
     adres: "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/8903cb408c7df39cde2ed15fac397e6d7be92951/gemma-4-E4B-it-Q4_0.gguf",
     sha256: "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2",
@@ -272,6 +272,8 @@ mod win {
       .arg(&s.model)
       .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--api-key", &klucz])
       .args(["-c", KONTEKST, "--parallel", "1", "--jinja", "--no-webui"])
+      // bez „myślenia” Gemmy 4: czat i AI GO odpowiadają kilka razy szybciej (pomiar: 95% zamiast 98%)
+      .args(["--reasoning", "off"])
       .args(["-ngl", if karta { "99" } else { "0" }]);
     match dziennik.and_then(|f| f.try_clone().ok().map(|g| (f, g))) {
       Some((a, b)) => c.stdout(a).stderr(b),

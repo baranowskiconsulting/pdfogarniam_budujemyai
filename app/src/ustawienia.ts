@@ -39,7 +39,7 @@ export const MODEL_TELEFONU = {
 };
 
 /** Model wbudowany w aplikację na komputerze (pobierany jednym przyciskiem, bez Ollamy).
- *  Pomiar 12.12 (100 poleceń, schemat v1): 98%, ok. 2 s na karcie graficznej. */
+ *  Pomiar 12.12 (100 poleceń, schemat v1, bez „myślenia”): 95%, ok. 1,4 s na karcie graficznej. */
 export const MODEL_KOMPUTERA = {
   nazwa: 'Gemma 4 E4B',
   /** program llama.cpp (39 MB) + model (4,59 GB) */

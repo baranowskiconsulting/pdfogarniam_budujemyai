@@ -204,6 +204,12 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
     else if (!naAndroidzie) { pokazSilnik(); void odswiezMowePc(); void odswiezMikrofony(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
   });
   el('zamknij').addEventListener('click', () => { panel.hidden = true; przerwijDyktowanie(); });
+  // Esc też zamyka panel (chyba że otwarte jest okno, np. potwierdzenie pobrania — wtedy najpierw ono)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panel.hidden || document.querySelector('.okno-tlo')) return;
+    panel.hidden = true;
+    przerwijDyktowanie();
+  });
 
   // ---------- Claude ----------
   const wyborClaude = el<HTMLSelectElement>('model-claude');

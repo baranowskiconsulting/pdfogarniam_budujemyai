@@ -8,8 +8,11 @@ Pobierany jednym przyciskiem w ⚙ AI (okno potwierdzenia z rozmiarem i wolnym m
 
 | Wariant | Rozmiar | Pomiar 2026-12-12, 100 poleceń, schemat v1, RTX 5060 Ti (Vulkan) |
 |---|---|---|
-| **Q4_0 (ggml-org) — w aplikacji** | 4,59 GB | **98% (93,0–99,4)**, 2,0 s/polecenie, 1 fałszywa zmiana niszcząca |
-| Q4_K_M (unsloth) | 4,98 GB | 98% (93,0–99,4), 2,05 s — remis, więc mniejszy Q4_0 |
+| **Q4_0 (ggml-org) — w aplikacji, `--reasoning off`** | 4,59 GB | **95% (88,8–97,8)**, 1,4 s/polecenie, 4 fałszywe zmiany niszczące |
+| Q4_0 z „myśleniem” (domyślne w llama.cpp) | 4,59 GB | 98% (93,0–99,4), 2,0 s/polecenie, 1 fałszywa zmiana niszcząca |
+| Q4_K_M (unsloth), z „myśleniem” | 4,98 GB | 98% (93,0–99,4), 2,05 s — remis z Q4_0, więc mniejszy Q4_0 |
+
+**Bez „myślenia” (12.12, po zgłoszeniu Daniela, że czat „nie działa”):** z domyślnym trybem rozumowania Gemma 4 generuje ok. 400 ukrytych tokenów przed krótką odpowiedzią — czat na 5-stronicowym dokumencie trwał 13 s (pierwsze pytanie 37 s z uruchomieniem). Lokalny model robi w aplikacji tylko AI GO i czat (polecenia dla całego dokumentu ma tylko Claude), więc szybkość ważniejsza niż 3 p.p. w pomiarze poleceń.
 
 - Ze starym, luźnym schematem v0 ten sam model daje 77%: gramatyka llama.cpp wymusza kolejność pól i model wpisuje np. `"pytanie"` zamiast `"strony"`. Porównywać tylko na v1.
 - W aplikacji (próba 12.12, `umowa-proba.pdf`): AI GO „podnieś karę do 1500 zł” → „Kara umowna wynosi 1500 zł.” (pierwsze pytanie 10,7 s z uruchomieniem silnika); czat „jakie jest wynagrodzenie…” → „1000 zł netto, 14 dni (Strona 1)” w 1 s. Sam procesor (`PDFOGARNIAM_LLAMA_CPU=1`, tylko wersja debug): 12,3 s i 2,9 s.
