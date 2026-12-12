@@ -1,6 +1,6 @@
 /**
  * Jedno wejście do AI dla całej aplikacji. Wybiera model według ustawień:
- * - lokalnie na komputerze: Ollama (tylko 127.0.0.1, przez Rust),
+ * - lokalnie na komputerze: Gemma 4 E4B wbudowana w aplikację (llama.cpp) albo Ollama (tylko 127.0.0.1, przez Rust),
  * - lokalnie na Androidzie: Gemma 4 E4B (LiteRT-LM, wtyczka w Kotlinie),
  * - Claude: Claude Code na komputerze (przez Rust, bez narzędzi).
  */
@@ -36,7 +36,7 @@ export async function zapytajAi(z: Zapytanie): Promise<OdpowiedzAi> {
   const schemat = z.schemat ? JSON.stringify(z.schemat) : null;
   const temperatura = z.temperatura ?? 0.1;
 
-  if (!wTauri) return zapytajOllameZPrzegladarki(u.modelLokalny, z, temperatura);
+  if (!wTauri) return zapytajOllameZPrzegladarki(u.modelLokalny, z, temperatura); // przeglądarka: tylko Ollama
 
   if (u.tryb === 'claude') {
     if (naAndroidzie) throw new Error('Claude działa tylko w aplikacji na komputer. Na telefonie użyj modelu lokalnego.');
@@ -55,8 +55,17 @@ export async function zapytajAi(z: Zapytanie): Promise<OdpowiedzAi> {
   }
 
   return invoke<OdpowiedzAi>('ai_lokalne', {
-    model: u.modelLokalny, system: z.system, wiadomosc: z.wiadomosc, schemat, temperatura, kontekst: 16384,
+    silnik: u.silnikLokalny, model: u.modelLokalny, system: z.system, wiadomosc: z.wiadomosc, schemat, temperatura, kontekst: 16384,
   });
+}
+
+export interface StanWbudowanego {
+  gotowy: boolean; pobiera: boolean; pobrano: number; calosc: number; blad: string | null;
+  doPobrania: number; wolneMiejsce: number | null; dziala: boolean; karta: boolean | null;
+}
+/** Model wbudowany na komputerze: pobrany? pobiera się? działa na karcie czy procesorze? */
+export function stanWbudowanego(): Promise<StanWbudowanego> {
+  return invoke<StanWbudowanego>('ai_wbudowany_stan');
 }
 
 /** Lista modeli Ollamy na komputerze (bez modeli chmurowych). */

@@ -2,6 +2,19 @@
 
 > Lista startowa (2026-12-07). Ostateczna po pomiarach z etapu 0. Kolumna „margines błędu” wypełnia się **wyłącznie zmierzonymi wynikami** z naszego zestawu polskich poleceń — nie z deklaracji producentów.
 
+## Komputer — model w aplikacji (od 0.1.2, bez Ollamy)
+
+Pobierany jednym przyciskiem w ⚙ AI (okno potwierdzenia z rozmiarem i wolnym miejscem). Silnik: **llama.cpp b13171, wersja Vulkan** (`llama-server.exe`, 23 pliki z archiwum, GitHub ggml-org, SHA-256 przypięty), model **`ggml-org/gemma-4-E4B-it-GGUF` Q4_0** (4,59 GB, Apache 2.0, przypięty do wersji repozytorium `8903cb4`). Kod: `app/src-tauri/src/llama.rs`, pobieranie: `pobieranie.rs`.
+
+| Wariant | Rozmiar | Pomiar 2026-12-12, 100 poleceń, schemat v1, RTX 5060 Ti (Vulkan) |
+|---|---|---|
+| **Q4_0 (ggml-org) — w aplikacji** | 4,59 GB | **98% (93,0–99,4)**, 2,0 s/polecenie, 1 fałszywa zmiana niszcząca |
+| Q4_K_M (unsloth) | 4,98 GB | 98% (93,0–99,4), 2,05 s — remis, więc mniejszy Q4_0 |
+
+- Ze starym, luźnym schematem v0 ten sam model daje 77%: gramatyka llama.cpp wymusza kolejność pól i model wpisuje np. `"pytanie"` zamiast `"strony"`. Porównywać tylko na v1.
+- W aplikacji (próba 12.12, `umowa-proba.pdf`): AI GO „podnieś karę do 1500 zł” → „Kara umowna wynosi 1500 zł.” (pierwsze pytanie 10,7 s z uruchomieniem silnika); czat „jakie jest wynagrodzenie…” → „1000 zł netto, 14 dni (Strona 1)” w 1 s. Sam procesor (`PDFOGARNIAM_LLAMA_CPU=1`, tylko wersja debug): 12,3 s i 2,9 s.
+- Pomiar: `python testy/pomiar.py --model <nazwa> --llama http://127.0.0.1:<port>` przy uruchomionym `llama-server -m <gguf> --jinja -ngl 99 -c 16384`.
+
 ## Komputer (przez Ollamę)
 
 | Model | Tag | Rozmiar | Wymagania | Licencja | Margines błędu |

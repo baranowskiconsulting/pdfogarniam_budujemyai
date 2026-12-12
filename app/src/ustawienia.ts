@@ -1,12 +1,16 @@
 /**
  * Ustawienia AI (zapisane w pamięci aplikacji na tym urządzeniu).
- * Dwa tryby: „lokalnie” (model na tym urządzeniu: Ollama na komputerze, Gemma 4 E4B na Androidzie)
+ * Dwa tryby: „lokalnie” (model na tym urządzeniu: Gemma 4 E4B w aplikacji albo Ollama na komputerze,
+ * Gemma 4 E4B na Androidzie)
  * albo „claude” (Claude Code na komputerze, z wyborem modelu).
  */
 export type TrybAi = 'lokalnie' | 'claude';
+export type SilnikLokalny = 'wbudowany' | 'ollama';
 
 export interface Ustawienia {
   tryb: TrybAi;
+  /** Model lokalny na komputerze: wbudowany w aplikację (Gemma 4 E4B, llama.cpp) albo z Ollamy. */
+  silnikLokalny: SilnikLokalny;
   /** Nazwa modelu Ollamy na komputerze (na Androidzie zawsze Gemma 4 E4B). */
   modelLokalny: string;
   modelClaude: string;
@@ -34,6 +38,14 @@ export const MODEL_TELEFONU = {
   url: 'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm',
 };
 
+/** Model wbudowany w aplikację na komputerze (pobierany jednym przyciskiem, bez Ollamy).
+ *  Pomiar 12.12 (100 poleceń, schemat v1): 98%, ok. 2 s na karcie graficznej. */
+export const MODEL_KOMPUTERA = {
+  nazwa: 'Gemma 4 E4B',
+  /** program llama.cpp (39 MB) + model (4,59 GB) */
+  rozmiar: 39_010_051 + 4_590_807_392,
+};
+
 /** Domyślny model Ollamy na komputerze (jeśli jest zainstalowany). */
 export const DOMYSLNY_MODEL_OLLAMY = 'gemma4:e4b-it-q4_K_M';
 
@@ -48,6 +60,7 @@ export const TEKST_RODO =
 const KLUCZ = 'pdfogarniam.ustawienia.v1';
 const DOMYSLNE: Ustawienia = {
   tryb: 'lokalnie',
+  silnikLokalny: 'wbudowany',
   modelLokalny: DOMYSLNY_MODEL_OLLAMY,
   modelClaude: 'claude-opus-5-5',
   rodoPrzeczytane: false,
@@ -55,7 +68,10 @@ const DOMYSLNE: Ustawienia = {
 
 export function ustawienia(): Ustawienia {
   try {
-    const u = { ...DOMYSLNE, ...(JSON.parse(localStorage.getItem(KLUCZ) ?? '{}') as Partial<Ustawienia>) };
+    const zapisane = JSON.parse(localStorage.getItem(KLUCZ) ?? '{}') as Partial<Ustawienia>;
+    // kto miał już ustawienia sprzed modelu wbudowanego (0.1.1), używał Ollamy: zostaje przy niej
+    if (Object.keys(zapisane).length && !zapisane.silnikLokalny) zapisane.silnikLokalny = 'ollama';
+    const u = { ...DOMYSLNE, ...zapisane };
     if (naAndroidzie) u.tryb = 'lokalnie'; // Claude działa tylko na komputerze
     return u;
   } catch {
@@ -79,5 +95,6 @@ export function opisModelu(u: Ustawienia = ustawienia()): string {
     const m = MODELE_CLAUDE.find((x) => x.id === u.modelClaude);
     return `${(m?.nazwa ?? u.modelClaude).replace(/ \(.*\)$/, '')} (dane idą do Anthropic)`;
   }
-  return naAndroidzie ? `${MODEL_TELEFONU.nazwa} na telefonie` : `${u.modelLokalny} na tym komputerze`;
+  if (naAndroidzie) return `${MODEL_TELEFONU.nazwa} na telefonie`;
+  return u.silnikLokalny === 'wbudowany' ? `${MODEL_KOMPUTERA.nazwa} na tym komputerze` : `${u.modelLokalny} (Ollama) na tym komputerze`;
 }

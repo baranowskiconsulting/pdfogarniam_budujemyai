@@ -1,5 +1,8 @@
 mod ai;
 mod druk;
+mod llama;
+#[cfg(windows)]
+mod pobieranie;
 mod mowa;
 
 use std::sync::Mutex;
@@ -245,7 +248,10 @@ pub fn run() {
       druk::druk_strona_koniec,
       druk::druk_zakoncz,
       druk::druk_anuluj,
-      druk::drukuj_pdf
+      druk::drukuj_pdf,
+      llama::ai_wbudowany_stan,
+      llama::ai_wbudowany_pobierz,
+      llama::ai_wbudowany_usun
     ])
     .setup(|app| {
       if cfg!(debug_assertions) {

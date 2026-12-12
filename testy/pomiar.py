@@ -42,7 +42,34 @@ def wiadomosc_uzytkownika(p: dict) -> str:
     return "\n".join(czesci)
 
 
+LLAMA: str | None = None  # adres llama-server (OpenAI API), np. http://127.0.0.1:8090 — zamiast Ollamy
+
+
+def zapytaj_llama(p: dict) -> tuple[str, float, str | None]:
+    """llama-server z llama.cpp: /v1/chat/completions z wymuszonym schematem JSON (gramatyka)."""
+    cialo = {
+        "temperature": 0, "seed": 1,
+        "messages": [
+            {"role": "system", "content": PROMPT_SYSTEMOWY},
+            {"role": "user", "content": wiadomosc_uzytkownika(p)},
+        ],
+    }
+    if not BEZ_SCHEMATU:
+        cialo["response_format"] = {"type": "json_schema", "json_schema": {"name": "operacje", "schema": FORMAT}}
+    req = urllib.request.Request(LLAMA.rstrip("/") + "/v1/chat/completions", data=json.dumps(cialo).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            odp = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return "", time.perf_counter() - t0, e.read().decode("utf-8", "replace")
+    return odp["choices"][0]["message"].get("content", ""), time.perf_counter() - t0, None
+
+
 def zapytaj(model: str, p: dict, cpu: bool, think: bool | None) -> tuple[str, float, str | None]:
+    if LLAMA:
+        return zapytaj_llama(p)
     cialo = {
         "model": model,
         "stream": False,
@@ -175,8 +202,10 @@ def main() -> int:
     ap.add_argument("--bez-schematu", action="store_true", help="bez wymuszonego schematu JSON (wynik oznaczony)")
     ap.add_argument("--odpowiedzi", help="ocen gotowe odpowiedzi z pliku JSONL {id, odpowiedz, sekundy} (np. z telefonu) zamiast pytac Ollame")
     ap.add_argument("--tryb", help="opis trybu do wyniku przy --odpowiedzi, np. s24-gpu")
+    ap.add_argument("--llama", help="adres llama-server (llama.cpp, OpenAI API) zamiast Ollamy; --model to wtedy tylko nazwa do wyniku")
     a = ap.parse_args()
-    global BEZ_SCHEMATU
+    global BEZ_SCHEMATU, LLAMA
+    LLAMA = a.llama
     BEZ_SCHEMATU = a.bez_schematu
 
     polecenia = [json.loads(l) for l in Path(a.zestaw).read_text(encoding="utf-8").splitlines() if l.strip()]

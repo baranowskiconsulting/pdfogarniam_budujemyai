@@ -12,8 +12,12 @@ each under its own license (the list is completed as components are added):
 - Tauri (https://tauri.app) - Apache-2.0 / MIT
 
 Optional programs installed separately by the user and NOT distributed
-with this product: Ollama (MIT), LibreOffice (MPL-2.0). AI models
-downloaded on request are subject to their own licenses (see docs/modele.md).
+with this product: Ollama (MIT), LibreOffice (MPL-2.0).
+
+Programs and AI models downloaded on the user's request from their official
+sources (not bundled in the installer), each under its own license:
+whisper.cpp and llama.cpp by ggml-org (MIT), Whisper model (MIT),
+Gemma 4 E4B models (Apache-2.0); see docs/modele.md.
 
 Fonts bundled in app/public/czcionki (Liberation Sans, Serif and Mono 2.1.5)
 are licensed under the SIL Open Font License 1.1

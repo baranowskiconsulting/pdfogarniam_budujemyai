@@ -1,6 +1,6 @@
 [package]
 name = "pdfogarniam"
-version = "0.1.1"
+version = "0.1.2"
 description = "pdfogarniam - edytor PDF z lokalnym AI"
 authors = ["Daniel Baranowski, BudujemyAI"]
 license = "Apache-2.0"
@@ -31,10 +31,10 @@ base64 = "0.23"
 # TLS (rustls) tylko do jednorazowego pobrania whispera i modelu ze stałych adresów https.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
-tokio = { version = "1", features = ["process", "io-util", "time", "fs"] }
+tokio = { version = "1", features = ["process", "io-util", "time", "fs", "sync"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 sha2 = "0.11"
 
 # Drukowanie na Windows: systemowe okno drukowania i rozdzielczość drukarki (600/1200 dpi), strony przez GDI.
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Printing", "Win32_Storage_Xps", "Win32_System_Memory", "Win32_UI_Controls_Dialogs"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Printing", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_Storage_Xps", "Win32_System_JobObjects", "Win32_System_Memory", "Win32_System_Threading", "Win32_UI_Controls_Dialogs"] }

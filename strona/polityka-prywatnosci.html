@@ -25,7 +25,7 @@
 <main class="dok">
   <p class="eyebrow">Dokument</p>
   <h1>Polityka prywatności</h1>
-  <p class="meta">Wersja 1.1 · obowiązuje od 9 grudnia 2026 r.</p>
+  <p class="meta">Wersja 1.2 · obowiązuje od 12 grudnia 2026 r.</p>
 
   <div class="wazne">
     <ul>
@@ -56,7 +56,8 @@
   <ul>
     <li><b>Tryb lokalny:</b> dokumenty, polecenia, odpowiedzi AI i nagrania głosu są przetwarzane tylko na Twoim komputerze albo telefonie. Nie mam do nich dostępu. Aplikacja nie ma kont, analityki ani telemetrii.</li>
     <li><b>Co zapisuje na urządzeniu:</b> ustawienia (tryb AI, wybrany model, mikrofon), szkice dokumentów, pobrane modele AI i rozpoznawanie mowy — w danych Aplikacji na Twoim urządzeniu. Usuniesz je, odinstalowując Aplikację (na Windows modele w folderze <code>%APPDATA%\pl.pdfogarniam.app</code> możesz też usunąć ręcznie).</li>
-    <li><b>Pobieranie modeli:</b> gdy klikniesz „Pobierz model” albo „Pobierz rozpoznawanie mowy”, Aplikacja pobiera pliki z Hugging Face (model Gemma 4, model Whisper) i z GitHuba (program whisper.cpp). Te serwisy, jak każdy serwer, widzą wtedy Twój adres IP i działają jako odrębni administratorzy na swoich zasadach. Aplikacja nie wysyła im Twoich dokumentów.</li>
+    <li><b>Pobieranie modeli:</b> gdy klikniesz „Pobierz model” albo „Pobierz rozpoznawanie mowy”, Aplikacja pobiera pliki z Hugging Face (modele Gemma 4, model Whisper) i z GitHuba (programy whisper.cpp i llama.cpp). Te serwisy, jak każdy serwer, widzą wtedy Twój adres IP i działają jako odrębni administratorzy na swoich zasadach. Aplikacja nie wysyła im Twoich dokumentów.</li>
+    <li><b>Model AI w Aplikacji (komputer):</b> pobrany model działa w osobnym procesie na tym komputerze, dostępnym tylko pod adresem 127.0.0.1 i chronionym losowym kluczem; tekst dokumentu nie wychodzi poza komputer. Proces kończy się razem z Aplikacją.</li>
     <li><b>Ollama:</b> na komputerze Aplikacja łączy się tylko z Ollamą działającą na tym samym komputerze (adres 127.0.0.1). Modele chmurowe Ollamy są w Aplikacji zablokowane.</li>
     <li><b>Tryb Claude (tylko komputer, włączasz go sam):</b> treść dokumentu (zaznaczony fragment albo tekst dokumentu w czacie) i Twoje polecenie są wysyłane do Anthropic przez program Claude Code, na Twoim koncie Claude. Administratorem tych danych wobec Anthropic jesteś Ty albo Anthropic, zgodnie z Twoją umową z Anthropic — nie ja; ja ich nie otrzymuję. Aplikacja przy pierwszym włączeniu pokazuje informację o RODO (plany konsumenckie Claude nie mają umowy powierzenia).</li>
     <li><b>Dyktowanie:</b> na Androidzie korzysta z rozpoznawania mowy w telefonie bez internetu; na komputerze z programu Whisper działającego lokalnie. Do czasu pobrania Whispera Aplikacja podpowiada dyktowanie Windows (Win+H), które Microsoft może przetwarzać na swoich serwerach na własnych zasadach.</li>

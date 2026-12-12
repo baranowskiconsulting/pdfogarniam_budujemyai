@@ -32,9 +32,13 @@ pub async fn ai_lokalne_modele() -> Result<Vec<String>, String> {
   }
 }
 
-/// Jedno pytanie do lokalnego modelu w Ollamie. `schemat` (JSON Schema jako tekst) wymusza odpowiedź w JSON.
+/// Jedno pytanie do lokalnego modelu: `silnik = "wbudowany"` — Gemma 4 E4B w aplikacji (`llama.rs`),
+/// inaczej Ollama. `schemat` (JSON Schema jako tekst) wymusza odpowiedź w JSON.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn ai_lokalne(
+  app: tauri::AppHandle,
+  silnik: Option<String>,
   model: String,
   system: String,
   wiadomosc: String,
@@ -44,11 +48,15 @@ pub async fn ai_lokalne(
 ) -> Result<OdpowiedzAi, String> {
   #[cfg(desktop)]
   {
+    if silnik.as_deref() == Some("wbudowany") {
+      let schemat = wczytaj_schemat(schemat)?;
+      return crate::llama::zapytaj(&app, system, wiadomosc, schemat, temperatura).await;
+    }
     ollama::zapytaj(model, system, wiadomosc, schemat, temperatura, kontekst).await
   }
   #[cfg(mobile)]
   {
-    let _ = (model, system, wiadomosc, schemat, temperatura, kontekst);
+    let _ = (app, silnik, model, system, wiadomosc, schemat, temperatura, kontekst);
     Err(TYLKO_KOMPUTER.into())
   }
 }

@@ -8,15 +8,15 @@ import schemat from '../../schemat/operacje.v1.json';
 import promptSystemowy from '../../schemat/prompt-systemowy.v0.txt?raw';
 import zestawJsonl from '../../testy/polecenia/zestaw-v0.jsonl?raw';
 import { wTauri, zapiszPlik } from './platforma';
-import { czytajJson, modeleOllamy, stanClaude, zapytajAi } from './silnik-ai';
+import { czytajJson, modeleOllamy, stanClaude, stanWbudowanego, zapytajAi } from './silnik-ai';
 import { aktywnyId, liczbaStron, wersja } from './dokument';
 import { dyktuj, podpowiedzDyktowania, pobierzMoweKomputera, przerwijDyktowanie, stanMowyKomputera } from './mowa';
 import { escHtml, opisBledu, otworzOkno } from './okno';
 import { listaMikrofonow } from './nagrywanie';
 import { czyNiszczaca, opisOperacji, problemy, wykonaj, type Narzedzia, type Operacja } from './polecenia';
 import {
-  DOMYSLNY_MODEL_OLLAMY, MODELE_CLAUDE, MODEL_TELEFONU, TEKST_RODO, naAndroidzie, opisModelu, ustawienia, zapiszUstawienia,
-  type TrybAi,
+  DOMYSLNY_MODEL_OLLAMY, MODELE_CLAUDE, MODEL_KOMPUTERA, MODEL_TELEFONU, TEKST_RODO, naAndroidzie, opisModelu, ustawienia,
+  zapiszUstawienia, type SilnikLokalny, type TrybAi,
 } from './ustawienia';
 
 /** Schemat do wymuszenia odpowiedzi (bez pól pomocniczych x-…, jak w testy/pomiar.py). */
@@ -50,6 +50,34 @@ export function wiadomoscUzytkownika(p: { n: number; polecenie: string; dokument
 }
 
 const GB = (b: number) => (b / 1e9).toLocaleString('pl-PL', { maximumFractionDigits: 2 });
+
+/**
+ * Okno przed każdym dużym pobraniem (model AI, rozpoznawanie mowy): ile GB, czy starczy miejsca,
+ * czego potrzeba. Aplikacja działa bez AI, więc nic nie pobiera się bez tego potwierdzenia.
+ */
+export function potwierdzPobranie(o: {
+  co: string; rozmiar: number; naDysku?: number; wolne?: number | null; ram?: string; uwaga?: string;
+}): Promise<boolean> {
+  return new Promise((rozstrzygnij) => {
+    let wynik = false;
+    const brakMiejsca = o.wolne != null && o.wolne < o.rozmiar * 1.1;
+    const okno = otworzOkno(`Pobrać ${o.co}?`, `
+      <ul class="lista-pobrania">
+        <li>Do pobrania: <strong>ok. ${GB(o.rozmiar)} GB</strong> (jednorazowo, najlepiej przez Wi-Fi).</li>
+        <li>Zajmie na dysku: <strong>ok. ${GB(Math.max(o.naDysku ?? o.rozmiar, o.rozmiar))} GB</strong>.</li>
+        ${o.wolne != null ? `<li>Wolne miejsce: ${GB(o.wolne)} GB${brakMiejsca ? ' — <strong>za mało</strong>, zwolnij miejsce przed pobraniem.' : '.'}</li>` : ''}
+        ${o.ram ? `<li>${escHtml(o.ram)}</li>` : ''}
+        ${o.uwaga ? `<li>${escHtml(o.uwaga)}</li>` : ''}
+        <li>To dodatek: edycja, zaczernianie, komentarze, szkice i druk działają bez niego.</li>
+      </ul>
+      <div class="wiersz koniec">
+        <button type="button" class="przycisk" data-a="nie">Anuluj</button>
+        <button type="button" class="przycisk akcent" data-a="tak" ${brakMiejsca ? 'disabled' : ''}>Pobierz</button>
+      </div>`, { poZamknieciu: () => rozstrzygnij(wynik) });
+    okno.q('nie').addEventListener('click', () => okno.zamknij());
+    okno.q('tak').addEventListener('click', () => { wynik = true; okno.zamknij(); });
+  });
+}
 
 export function pokazRodo(): void {
   const o = otworzOkno('Informacja (RODO)', `
@@ -96,11 +124,25 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
           <span class="ai-stan" data-a="stan-mowy">Mowa: …</span>
           <button type="button" class="przycisk" data-a="pobierz-jezyk" hidden>Pobierz polski (offline)</button>
         </div>` : `
-        <label class="ai-wiersz">Model (Ollama na tym komputerze)
-          <select data-a="model-ollamy"><option>${escHtml(u0.modelLokalny)}</option></select>
-          <button type="button" class="przycisk maly" data-a="odswiez-ollame">Odśwież</button>
-        </label>
-        <div class="ai-stan" data-a="stan-ollamy"></div>`}
+        <fieldset class="ai-tryb">
+          <legend>Model na tym komputerze</legend>
+          <label><input type="radio" name="silnik" value="wbudowany"> <strong>${MODEL_KOMPUTERA.nazwa} w aplikacji</strong> (polecany) — bez dodatkowych programów</label>
+          <div class="ai-podsekcja" data-a="sekcja-wbudowany">
+            <div class="ai-stan" data-a="stan-wbudowany">…</div>
+            <div class="ai-wiersz">
+              <button type="button" class="przycisk" data-a="pobierz-wbudowany" hidden>Pobierz model (ok. ${GB(MODEL_KOMPUTERA.rozmiar)} GB)</button>
+              <button type="button" class="przycisk" data-a="usun-wbudowany" hidden>Usuń model</button>
+            </div>
+          </div>
+          <label><input type="radio" name="silnik" value="ollama"> <strong>Ollama</strong> — dla zaawansowanych, własny program z ollama.com</label>
+          <div class="ai-podsekcja" data-a="sekcja-ollama">
+            <label class="ai-wiersz">Model Ollamy
+              <select data-a="model-ollamy"><option>${escHtml(u0.modelLokalny)}</option></select>
+              <button type="button" class="przycisk maly" data-a="odswiez-ollame">Odśwież</button>
+            </label>
+            <div class="ai-stan" data-a="stan-ollamy"></div>
+          </div>
+        </fieldset>`}
       <p class="ai-info">Model lokalny zmienia tylko <strong>zaznaczony fragment</strong> (zaznacz tekst → „Komentarz / AI GO”) i odpowiada w <strong>czacie z dokumentem</strong>.
         Polecenia dla całego dokumentu wykonuje tylko Claude, bo małe modele za często się w nich mylą.</p>
     </section>
@@ -159,7 +201,7 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
     if (panel.hidden) { przerwijDyktowanie(); return; }
     pokazTryb();
     if (naAndroidzie && wTauri) { void usunStaryModel().then(odswiezTelefon); void odswiezMowe(); }
-    else if (!naAndroidzie) { void odswiezOllame(); void odswiezMowePc(); void odswiezMikrofony(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
+    else if (!naAndroidzie) { pokazSilnik(); void odswiezMowePc(); void odswiezMikrofony(); if (ustawienia().tryb === 'claude') void odswiezClaude(); }
   });
   el('zamknij').addEventListener('click', () => { panel.hidden = true; przerwijDyktowanie(); });
 
@@ -261,9 +303,73 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
   });
 
   panel.querySelector('[data-a="pobierz-mowe-pc"]')?.addEventListener('click', async () => {
+    const ok = await potwierdzPobranie({
+      co: 'rozpoznawanie mowy (Whisper)', rozmiar: 497_000_000,
+      uwaga: 'Nagrania rozpoznawane są na tym komputerze i nie wychodzą z niego.',
+    });
+    if (!ok) return;
     try { await pobierzMoweKomputera(); } catch (e) { panel.querySelector('[data-a="stan-mowy-pc"]')!.textContent = opisBledu(e); }
     void odswiezMowePc();
   });
+
+  // ---------- model na komputerze: wbudowany albo Ollama ----------
+  const radioSilnik = [...panel.querySelectorAll<HTMLInputElement>('input[name="silnik"]')];
+  function pokazSilnik(): void {
+    if (naAndroidzie) return;
+    const u = ustawienia();
+    radioSilnik.forEach((r) => { r.checked = r.value === u.silnikLokalny; });
+    el('sekcja-wbudowany').hidden = u.silnikLokalny !== 'wbudowany';
+    el('sekcja-ollama').hidden = u.silnikLokalny !== 'ollama';
+    if (u.silnikLokalny === 'wbudowany') void odswiezWbudowany();
+    else void odswiezOllame();
+  }
+  radioSilnik.forEach((r) => r.addEventListener('change', () => {
+    const u = zapiszUstawienia({ silnikLokalny: r.value as SilnikLokalny });
+    pokazSilnik();
+    pokazTryb();
+    ustawStatus(`AI: ${opisModelu(u)}`);
+  }));
+
+  let odswiezanieWbudowanego: number | undefined;
+  async function odswiezWbudowany(): Promise<void> {
+    const stan = el<HTMLElement>('stan-wbudowany');
+    try {
+      const s = await stanWbudowanego();
+      let t: string;
+      if (s.pobiera) t = `Pobieranie: ${GB(s.pobrano)} z ${GB(s.calosc)} GB (${s.calosc ? Math.floor((100 * s.pobrano) / s.calosc) : 0}%)…`;
+      else if (s.gotowy && s.dziala) t = `Gotowy — ${s.karta === false ? 'liczy na procesorze (wolniej)' : 'liczy na karcie graficznej'}. Dokument nie wychodzi z komputera.`;
+      else if (s.gotowy) t = 'Pobrany. Uruchomi się przy pierwszym pytaniu (kilka–kilkanaście sekund), potem odpowiada szybko.';
+      else t = 'Nie pobrany. Aplikacja działa bez niego — model jest potrzebny tylko do AI GO i czatu.';
+      if (s.blad) t += ` Błąd: ${s.blad}`;
+      stan.textContent = t;
+      el('pobierz-wbudowany').hidden = s.gotowy || s.pobiera;
+      el('usun-wbudowany').hidden = !s.gotowy || s.pobiera;
+      if (s.pobiera) odswiezanieWbudowanego ??= window.setInterval(() => void odswiezWbudowany(), 1000);
+      else if (odswiezanieWbudowanego) { clearInterval(odswiezanieWbudowanego); odswiezanieWbudowanego = undefined; }
+    } catch (e) {
+      stan.textContent = `Niedostępne: ${opisBledu(e)}`;
+    }
+  }
+  if (!naAndroidzie && wTauri) {
+    el('pobierz-wbudowany').addEventListener('click', async () => {
+      const s = await stanWbudowanego().catch(() => null);
+      const ok = await potwierdzPobranie({
+        co: `model ${MODEL_KOMPUTERA.nazwa}`,
+        rozmiar: s?.doPobrania || MODEL_KOMPUTERA.rozmiar,
+        naDysku: MODEL_KOMPUTERA.rozmiar,
+        wolne: s?.wolneMiejsce,
+        ram: 'Zalecane 16 GB pamięci RAM. Z kartą graficzną odpowiada w 1–3 s, bez niej wolniej.',
+        uwaga: 'Źródła: program llama.cpp z GitHuba (ggml-org) i model z Hugging Face (ggml-org), sprawdzane sumą SHA-256.',
+      });
+      if (!ok) return;
+      try { await invoke('ai_wbudowany_pobierz'); } catch (e) { el('stan-wbudowany').textContent = opisBledu(e); return; }
+      void odswiezWbudowany();
+    });
+    el('usun-wbudowany').addEventListener('click', async () => {
+      try { await invoke('ai_wbudowany_usun'); } catch (e) { el('stan-wbudowany').textContent = opisBledu(e); return; }
+      void odswiezWbudowany();
+    });
+  }
 
   // ---------- Ollama (komputer) ----------
   async function odswiezOllame(): Promise<void> {
@@ -348,6 +454,12 @@ export function uruchomPanelAi(narzedzia: Narzedzia, ustawStatus: (t: string) =>
   });
   el('pobierz').addEventListener('click', async () => {
     const m = MODEL_TELEFONU;
+    const s = await model<Stan>('stan', { plik: m.plik }).catch(() => null);
+    const ok = await potwierdzPobranie({
+      co: `model ${m.nazwa}`, rozmiar: m.rozmiar, wolne: s?.wolneMiejsce,
+      ram: 'Zalecane 8 GB pamięci RAM w telefonie (np. Samsung S24).',
+    });
+    if (!ok) return;
     try {
       await model('pobierz', { plik: m.plik, url: m.url, rozmiar: m.rozmiar });
       odswiezanie ??= window.setInterval(() => void odswiezTelefon(), 1000);

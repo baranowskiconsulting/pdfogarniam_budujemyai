@@ -152,7 +152,8 @@
         <thead><tr><th>Gdzie</th><th>Model</th><th>Rozpoznawanie poleceń (pomiar)</th><th>Dane</th></tr></thead>
         <tbody>
           <tr><td>Telefon z Androidem (np. Samsung S24)</td><td>Gemma 4 E4B, 3,7 GB, pobierana raz w aplikacji</td><td><span class="pill ok">95%</span> poprawnych poleceń (przedział 88,8–97,8%), ok. 4 s</td><td><span class="pill ok">zostają w telefonie</span></td></tr>
-          <tr><td>Komputer z Ollamą</td><td>model z Ollamy, polecany Gemma 4 E4B</td><td><span class="pill ok">92%</span> (85–96%), ok. 0,3 s z kartą graficzną</td><td><span class="pill ok">zostają w komputerze</span></td></tr>
+          <tr><td>Komputer — model w aplikacji</td><td>Gemma 4 E4B, 4,6 GB, pobierana jednym przyciskiem w aplikacji</td><td><span class="pill ok">98%</span> (93–99%), ok. 1–3 s z kartą graficzną, ok. 3 s na samym procesorze</td><td><span class="pill ok">zostają w komputerze</span></td></tr>
+          <tr><td>Komputer z Ollamą (dla zaawansowanych)</td><td>model z Ollamy, polecany Gemma 4 E4B</td><td><span class="pill ok">92%</span> (85–96%), ok. 0,3 s z kartą graficzną</td><td><span class="pill ok">zostają w komputerze</span></td></tr>
           <tr><td>Komputer z Claude Code</td><td>Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 albo Fable 5.2</td><td>—</td><td><span class="pill warn">idą do Anthropic</span></td></tr>
         </tbody>
       </table>
@@ -176,7 +177,7 @@
     <div class="req">
       <div><b>Windows 10 lub 11 (64-bit)</b><span>Instalator dla Twojego konta, bez uprawnień administratora.</span></div>
       <div><b>Android 12 lub nowszy</b><span>Do lokalnego AI ok. 8 GB RAM (np. Samsung S24) i 4 GB wolnego miejsca.</span></div>
-      <div><b>Ollama (opcjonalnie)</b><span>Bezpłatna, z ollama.com — do AI w całości na komputerze. Polecany model Gemma 4 E4B: ok. 6,6 GB na dysku i najlepiej 16 GB RAM. Bez Ollamy działa edycja, a AI może robić Claude.</span></div>
+      <div><b>AI na komputerze (opcjonalnie)</b><span>Model Gemma 4 E4B pobierasz w aplikacji jednym przyciskiem (ok. 4,6 GB, najlepiej 16 GB RAM) — bez instalowania innych programów. Zaawansowani mogą zamiast niego użyć Ollamy. Bez modelu działa cała edycja.</span></div>
       <div><b>Claude Code (opcjonalnie)</b><span>Do trybu Claude, z Twoim kontem Claude.</span></div>
       <div><b>Mikrofon</b><span>Do dyktowania. Na komputerze rozpoznawanie mowy pobierasz raz w aplikacji (ok. 0,5 GB); wymaga pakietu Microsoft Visual C++ 2015–2022, który ma większość komputerów.</span></div>
       <div><b>Bez konta</b><span>Internet jest potrzebny do pobrania aplikacji i modeli oraz w trybie Claude. W trybie lokalnym praca z dokumentem działa bez internetu.</span></div>
@@ -203,7 +204,7 @@
         <ol class="kroki">
           <li><h4>Pobierz APK na telefonie</h4><p>Otwórz tę stronę w telefonie i pobierz plik. Przeglądarka zapyta o zgodę na instalację aplikacji z tego źródła — zezwól.</p></li>
           <li><h4>Zainstaluj</h4><p>Stuknij pobrany plik i „Zainstaluj”.</p></li>
-          <li><h4>Pobierz model AI</h4><p>W aplikacji ⚙ AI → „Pobierz model” (3,7 GB, najlepiej przez Wi-Fi). Potem AI działa bez internetu.</p></li>
+          <li><h4>AI (opcjonalnie)</h4><p>Gdy zechcesz AI GO i czatu: ⚙ AI → „Pobierz model” (3,7 GB, najlepiej przez Wi-Fi). Przed pobraniem zobaczysz rozmiar i wolne miejsce. Potem AI działa bez internetu.</p></li>
         </ol>
       </div>
     </div>
@@ -250,6 +251,7 @@
       <details><summary>Czy AI może zrobić coś z dokumentem bez mojej zgody?</summary><p>Nie. AI GO pokazuje propozycję, którą zatwierdzasz. Polecenia dla całego dokumentu (tylko Claude) wyświetlają listę zmian, a zmiany usuwające coś z pliku są oznaczone. Numery PESEL, NIP i numery kont (IBAN, także polskie zapisane bez „PL”) wyszukuje kod aplikacji z kontrolą sum, a nie model. Po zaczernieniu zawsze sprawdź dokument.</p></details>
       <details><summary>Windows pokazuje „System Windows ochronił ten komputer”.</summary><p>Tak bywa przy plikach pobranych z internetu, które nie mają płatnego podpisu. Kliknij „Więcej informacji”, potem „Uruchom mimo to”. Sumę kontrolną SHA-256 instalatora znajdziesz w oknie pobierania.</p></details>
       <details><summary>Android nie chce zainstalować pliku.</summary><p>Zezwól przeglądarce na instalowanie aplikacji (Ustawienia → Aplikacje → przeglądarka → „Instalowanie nieznanych aplikacji”). Jeśli masz starszą wersję próbną pdfogarniam z innego źródła, najpierw ją odinstaluj.</p></details>
+      <details><summary>Czy muszę pobierać model AI?</summary><p>Nie. Edycja tekstu, dopisywanie, zaczernianie, komentarze, szkice, druk i „Pobierz PDF” działają bez AI. Model pobierasz dopiero, gdy zechcesz AI GO albo czatu z dokumentem: ⚙ AI → „Pobierz model”. Przed pobraniem aplikacja pokaże, ile GB zajmie i ile masz wolnego miejsca (komputer: ok. 4,6 GB, telefon: ok. 3,7 GB).</p></details>
       <details><summary>Jak wydrukować dokument?</summary><p>Kliknij ikonę drukarki obok ikony miniatur stron (albo Ctrl+P). Wybierz strony i jakość: 600 dpi albo 1200 dpi. Na komputerze otworzy się okno drukowania Windows, a na telefonie drukowanie Androida, gdzie wybierzesz drukarkę albo „Zapisz jako PDF”. Dopisany tekst i komentarze drukują się tak, jak widać je na ekranie. Drukarka, która nie obsługuje 1200 dpi, wydrukuje w swojej najwyższej rozdzielczości.</p></details>
       <details><summary>Dyktowanie na komputerze nic nie wpisuje.</summary><p>Przy pierwszym użyciu 🎤 aplikacja pyta o dostęp do mikrofonu — okienko może schować się pod innymi oknami; kliknij „Zezwól”. W ⚙ AI → „Mikrofon” wybierz ten, do którego mówisz (np. mikrofon w kamerze): mikrofony wirtualne, np. NVIDIA Broadcast bez włączonego programu, dają ciszę. Podczas nagrywania pod polem ruszają się kreski poziomu — jeśli stoją, aplikacja nie słyszy głosu.</p></details>
       <details><summary>Czy mogę otwierać PDF-y dwuklikiem w pdfogarniam?</summary><p>Tak: prawy przycisk na pliku PDF → Otwórz za pomocą → Wybierz inną aplikację → pdfogarniam → Zawsze. Instalator sam niczego nie przestawia.</p></details>
