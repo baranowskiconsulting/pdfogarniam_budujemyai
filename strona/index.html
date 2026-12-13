@@ -195,7 +195,7 @@
         <h3 class="nad-krokami">Windows</h3>
         <ol class="kroki">
           <li><h4>Pobierz instalator</h4><p>Kliknij „Pobierz wersję próbną”, zaakceptuj regulamin i potwierdź, że znasz politykę prywatności.</p></li>
-          <li><h4>Uruchom go</h4><p>Wersja próbna nie ma jeszcze płatnego podpisu, więc Windows może pokazać „System Windows ochronił ten komputer”. Kliknij <b>Więcej informacji → Uruchom mimo to</b>.</p></li>
+          <li><h4>Uruchom go</h4><p>Windows pokaże niebieskie okno „System Windows ochronił ten komputer” — to normalne. Kliknij <b>Więcej informacji → Uruchom mimo to</b>. <a href="#okno-windows">Zobacz, jak to wygląda</a>.</p></li>
           <li><h4>Otwieraj PDF-y</h4><p>Aplikacja pojawi się w „Otwórz za pomocą” dla plików PDF. Domyślny program do PDF zostaje bez zmian.</p></li>
         </ol>
       </div>
@@ -207,6 +207,25 @@
           <li><h4>AI (opcjonalnie)</h4><p>Gdy zechcesz AI GO i czatu: ⚙ AI → „Pobierz model” (3,7 GB, najlepiej przez Wi-Fi). Przed pobraniem zobaczysz rozmiar i wolne miejsce. Potem AI działa bez internetu.</p></li>
         </ol>
       </div>
+    </div>
+
+    <div class="ramka okno-windows" id="okno-windows">
+      <h3>Niebieskie okno Windows przy instalacji — spokojnie, tak ma być</h3>
+      <p>Gdy uruchomisz instalator, Windows pokaże okno <b>„System Windows ochronił ten komputer”</b>. Nie oznacza to, że z programem jest coś nie tak. Zrób dwa kliknięcia:</p>
+      <div class="okno-windows-kroki">
+        <figure>
+          <img src="img/windows-ostrzezenie-1.webp" width="798" height="747" loading="lazy"
+            alt="Niebieskie okno Windows „System Windows ochronił ten komputer” z zaznaczonym odnośnikiem Więcej informacji">
+          <figcaption><b>1.</b> Kliknij <b>„Więcej informacji”</b>.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/windows-ostrzezenie-2.webp" width="798" height="747" loading="lazy"
+            alt="To samo okno po rozwinięciu: nazwa instalatora pdfogarniam i zaznaczony przycisk Uruchom mimo to">
+          <figcaption><b>2.</b> Kliknij <b>„Uruchom mimo to”</b>. Instalacja przejdzie normalnie, a aplikacja będzie działać jak należy.</figcaption>
+        </figure>
+      </div>
+      <p><b>Dlaczego to okno się pokazuje?</b> Żeby go nie było, Microsoft wymaga płatnego certyfikatu podpisu programu (kilkaset złotych rocznie) i czasu na zbudowanie „reputacji” u Microsoftu. pdfogarniam ma pomagać innym za darmo, więc na razie z tego rezygnujemy. Okno pojawia się tylko raz, przy instalacji, i nie ma żadnego wpływu na działanie aplikacji.</p>
+      <p class="okno-windows-uwaga">Tak klikaj tylko przy instalatorze pobranym z pdfogarniam.pl. Jeśli chcesz mieć pewność, że plik jest oryginalny, porównaj jego sumę SHA-256 z tą w oknie pobierania.</p>
     </div>
   </section>
 
@@ -249,7 +268,7 @@
       <details><summary>Czy aplikacja zmienia mój oryginalny plik?</summary><p>Nie. Zmiany robisz w otwartym dokumencie, a „Pobierz PDF” zapisuje nowy plik (np. <code>umowa-zmieniony.pdf</code>). Możesz też zapisać szkic w aplikacji i dokończyć później.</p></details>
       <details><summary>Jak działa poprawianie tekstu w PDF?</summary><p>Metodą „zakryj i wpisz”: stary fragment jest trwale usuwany z pliku, a nowy wpisany w to samo miejsce czcionką z dokumentu. Reszta linii przesuwa się razem z nim. Cały akapit się jeszcze nie przelewa — gdy nowy tekst nie mieści się do marginesu, aplikacja to zaznaczy.</p></details>
       <details><summary>Czy AI może zrobić coś z dokumentem bez mojej zgody?</summary><p>Nie. AI GO pokazuje propozycję, którą zatwierdzasz. Polecenia dla całego dokumentu (tylko Claude) wyświetlają listę zmian, a zmiany usuwające coś z pliku są oznaczone. Numery PESEL, NIP i numery kont (IBAN, także polskie zapisane bez „PL”) wyszukuje kod aplikacji z kontrolą sum, a nie model. Po zaczernieniu zawsze sprawdź dokument.</p></details>
-      <details><summary>Windows pokazuje „System Windows ochronił ten komputer”.</summary><p>Tak bywa przy plikach pobranych z internetu, które nie mają płatnego podpisu. Kliknij „Więcej informacji”, potem „Uruchom mimo to”. Sumę kontrolną SHA-256 instalatora znajdziesz w oknie pobierania.</p></details>
+      <details><summary>Windows pokazuje „System Windows ochronił ten komputer”.</summary><p>To normalne przy programach bez płatnego certyfikatu podpisu, którego wymaga Microsoft. Kliknij „Więcej informacji”, potem „Uruchom mimo to” — instalacja przejdzie normalnie, a aplikacja będzie działać jak należy. <a href="#okno-windows">Zobacz zrzuty ekranu</a>. Sumę kontrolną SHA-256 instalatora znajdziesz w oknie pobierania.</p></details>
       <details><summary>Android nie chce zainstalować pliku.</summary><p>Zezwól przeglądarce na instalowanie aplikacji (Ustawienia → Aplikacje → przeglądarka → „Instalowanie nieznanych aplikacji”). Jeśli masz starszą wersję próbną pdfogarniam z innego źródła, najpierw ją odinstaluj.</p></details>
       <details><summary>Czy muszę pobierać model AI?</summary><p>Nie. Edycja tekstu, dopisywanie, zaczernianie, komentarze, szkice, druk i „Pobierz PDF” działają bez AI. Model pobierasz dopiero, gdy zechcesz AI GO albo czatu z dokumentem: ⚙ AI → „Pobierz model”. Przed pobraniem aplikacja pokaże, ile GB zajmie i ile masz wolnego miejsca (komputer: ok. 4,6 GB, telefon: ok. 3,7 GB).</p></details>
       <details><summary>Jak wydrukować dokument?</summary><p>Kliknij ikonę drukarki obok ikony miniatur stron (albo Ctrl+P). Wybierz strony i jakość: 600 dpi albo 1200 dpi. Na komputerze otworzy się okno drukowania Windows, a na telefonie drukowanie Androida, gdzie wybierzesz drukarkę albo „Zapisz jako PDF”. Dopisany tekst i komentarze drukują się tak, jak widać je na ekranie. Drukarka, która nie obsługuje 1200 dpi, wydrukuje w swojej najwyższej rozdzielczości.</p></details>
@@ -306,6 +325,7 @@
           Windows 10/11 <small data-rozmiar="windows"></small>
         </a>
         <div class="plik-info"><span id="info-windows">Instalator .exe</span><span>SHA-256: <span class="mono" id="sha-windows">—</span></span></div>
+        <p class="plik-uwaga">Windows pokaże niebieskie okno „System Windows ochronił ten komputer” — to normalne. Kliknij <b>Więcej informacji</b>, a potem <b>Uruchom mimo to</b>.</p>
       </div>
       <div class="plik-blok" id="blok-android">
         <a class="btn btn-drugi" data-plik="android" href="#" aria-disabled="true" tabindex="-1">

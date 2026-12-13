@@ -280,3 +280,14 @@ dialog.pobierz::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: b
   .grid-2 { grid-template-columns: 1fr; }
 }
 .grid-2 .kroki { grid-template-columns: 1fr; }
+
+/* niebieskie okno Windows przy instalacji: dwa zrzuty z podpisami */
+.okno-windows { margin-top: 28px; }
+.okno-windows h3 { margin: 0; }
+.okno-windows-kroki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.okno-windows-kroki figure { margin: 0; display: grid; gap: 8px; align-content: start; }
+.okno-windows-kroki img { width: 100%; height: auto; border-radius: 10px; box-shadow: var(--shadow); }
+.okno-windows-kroki figcaption { font-size: .95rem; }
+.okno-windows-uwaga { font-size: .9rem; color: var(--muted); }
+@media (max-width: 640px) { .okno-windows-kroki { grid-template-columns: 1fr; } }
+.plik-uwaga { margin: 4px 0 0; font-size: .84rem; color: var(--fg); }
