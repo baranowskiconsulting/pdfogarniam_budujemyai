@@ -24,3 +24,6 @@ strona/.vercel
 
 # Wrangler (Cloudflare) — pliki robocze
 .wrangler/
+
+# pliki robocze testów czcionek (czcionki Microsoftu nie trafiają do repo)
+testy/pliki-wzorcowe/**/_tmp-*

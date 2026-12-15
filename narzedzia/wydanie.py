@@ -43,6 +43,11 @@ def main() -> None:
     arg.add_argument("--wyslij", action="store_true", help="wyślij pliki na Cloudflare R2 przez wrangler")
     a = arg.parse_args()
 
+    silniki = list((APP / "dist/assets").glob("*.wasm"))
+    if len(silniki) != 1:
+        raise SystemExit(f"W dist/assets jest {len(silniki)} plików .wasm zamiast jednego: @embedpdf/engine-runtime-wasm32 "
+                         "i @embedpdf/viewer mają różne wersje (docs/pulapki.md)")
+
     w = wersja()
     folder = CEL / w
     folder.mkdir(parents=True, exist_ok=True)

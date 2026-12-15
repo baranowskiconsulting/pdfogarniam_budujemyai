@@ -3,13 +3,14 @@
  *
  * Poprawianie istniejącego tekstu działa jak „zakryj i wpisz” (decyzja z planu):
  * stary fragment jest naprawdę usuwany z pliku (zaczernienie bez wypełnienia, więc zostaje biało),
- * a nowy tekst wpisujemy w to samo miejsce czcionką z dokumentu (albo wybraną klasyczną).
+ * a nowy tekst wpisujemy w to samo miejsce krojem, rozmiarem i kolorem tego fragmentu (styl.ts).
  */
 import { czytajJson, zapytajAi } from './silnik-ai';
 import { aktywnyId, oznaczZmiane, v, wersja, type Wtyczka } from './dokument';
 import { dyktuj, podpowiedzDyktowania, przerwijDyktowanie } from './mowa';
 import { escHtml, opisBledu, otworzOkno } from './okno';
 import { opisModelu, zmianyUstawien } from './ustawienia';
+import { dolaczona, naKawalki, odczytajStyl, rodzaj, scal, stylGlowny, type Kawalek, type Litera, type Styl } from './styl';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface Prostokat { x: number; y: number; width: number; height: number }
@@ -26,8 +27,17 @@ const KLASYCZNE = [
   { nazwa: 'liberation-sans', opis: 'Arial (Liberation Sans)' },
   { nazwa: 'liberation-serif', opis: 'Times New Roman (Liberation Serif)' },
   { nazwa: 'liberation-mono', opis: 'Courier (Liberation Mono)' },
+  { nazwa: 'carlito', opis: 'Calibri (Carlito)' },
   { nazwa: 'liberation-sans-bold', opis: 'Arial pogrubiony' },
   { nazwa: 'liberation-serif-bold', opis: 'Times pogrubiony' },
+  { nazwa: 'liberation-mono-bold', opis: 'Courier pogrubiony' },
+  { nazwa: 'carlito-bold', opis: 'Calibri pogrubiony' },
+  { nazwa: 'liberation-sans-italic', opis: 'Arial pochylony' },
+  { nazwa: 'liberation-serif-italic', opis: 'Times pochylony' },
+  { nazwa: 'carlito-italic', opis: 'Calibri pochylony' },
+  { nazwa: 'liberation-sans-bold-italic', opis: 'Arial pogrubiony pochylony' },
+  { nazwa: 'liberation-serif-bold-italic', opis: 'Times pogrubiony pochylony' },
+  { nazwa: 'carlito-bold-italic', opis: 'Calibri pogrubiony pochylony' },
 ];
 
 let status: (t: string) => void = () => {};
@@ -59,7 +69,7 @@ export function podlaczZaznaczenie(): void {
     const z = await przechwyc();
     if (!z) { pasek.hidden = true; return; }
     const q = (a: string) => pasek.querySelector(`[data-a="${a}"]`) as HTMLButtonElement;
-    q('edytuj').onclick = () => z && oknoEdycji(z);
+    q('edytuj').onclick = () => z && void oknoEdycji(z);
     q('usun').onclick = () => z && void usunFragment(z);
     q('ai').onclick = () => z && oknoAi(z);
     q('schowaj').onclick = () => { pasek.hidden = true; };
@@ -81,6 +91,16 @@ export async function przechwyc(): Promise<Zaznaczenie | null> {
     return null;
   }
   let zakres = sel.getRange();
+  // mysz łatwo łapie spację sprzed słowa: bez niej nowy tekst zaczyna się dokładnie tam, gdzie stary
+  try {
+    let i = zakres.start.index;
+    while (i < zakres.end.index - 1 && i < zakres.start.index + 8
+      && !String(await sel.readTextInRange({ start: { page: strona, index: i }, end: { page: strona, index: i + 1 } })).trim()) i++;
+    if (i > zakres.start.index) {
+      sel.select({ start: { ...zakres.start, index: i }, end: zakres.end });
+      zakres = sel.getRange();
+    }
+  } catch { /* zostaje całe zaznaczenie */ }
   // reszta linii za zaznaczeniem: sama kropka/przecinek → dołączamy ją do zaznaczenia (nowy tekst
   // nie będzie nachodził na samotny znak); inny tekst → nowy nie może być szerszy od starego
   let dalejWLinii = false;
@@ -110,14 +130,20 @@ function czcionki(): { nazwa: string; opis: string; zDokumentu: boolean }[] {
   return [...zDok, ...KLASYCZNE.map((k) => ({ ...k, zDokumentu: false }))];
 }
 
-/** Czcionka podobna do tej w zaznaczeniu: pierwsza zwykła czcionka dokumentu, inaczej Helvetica. */
+/** Zapas, gdy nie da się odczytać stylu fragmentu (styl.ts): pierwsza zwykła czcionka dokumentu, inaczej Arial. */
 function czcionkaPodobna(): string {
   const lista = (v().get('fonts').getFontList()?.fonts ?? []) as { name: string; source: string; canChoose: boolean; weight: number; italic: boolean }[];
   const dok = lista.filter((f) => f.source === 'document' && f.canChoose);
   return (dok.find((f) => f.weight < 600 && !f.italic) ?? dok[0])?.name ?? 'liberation-sans';
 }
 
-/** Wielkość czcionki z wysokości linii zaznaczenia (wysokość glifów ≈ 1,117 wielkości, jak w Arialu). */
+/** Krój, rozmiar i kolor, którymi napisana jest większość fragmentu. */
+async function stylZaznaczenia(z: Zaznaczenie): Promise<Styl> {
+  const s = await odczytajStyl(z.strona, z.zakres.start.index, z.zakres.end.index, z.tekst);
+  return (s && stylGlowny(s.litery)) ?? { czcionka: czcionkaPodobna(), rozmiar: rozmiarPodobny(z), kolor: '#000000' };
+}
+
+/** Zapas: wielkość czcionki z wysokości linii zaznaczenia (wysokość glifów ≈ 1,117 wielkości, jak w Arialu). */
 function rozmiarPodobny(z: Zaznaczenie): number {
   const h = Math.min(...z.prostokaty.map((p) => p.height));
   return Math.max(5, Math.round((h / 1.117) * 2) / 2);
@@ -132,52 +158,115 @@ function obrys(p: Prostokat[]): Prostokat {
   return { x, y, width: x2 - x, height: y2 - y };
 }
 
-/** Usuwa zaznaczony tekst z pliku (prawdziwe usunięcie, białe tło) i wpisuje nowy w to miejsce. */
-/** Zwraca `nachodzi: true`, gdy nowy tekst jest tak długi, że zszedł na kolejne linie strony. */
+/** „Zamień X na Y” w literach ze stylem: nowe litery dostają styl pierwszej zamienianej. */
+function zamienWLiterach(litery: Litera[], [co, naCo]: [string, string]): Litera[] {
+  if (!co) return litery;
+  const tekst = litery.map((l) => l.znak).join('');
+  if (tekst.length !== litery.length) return litery; // znaki spoza BMP: indeksy by się rozjechały
+  const wynik: Litera[] = [];
+  let i = 0;
+  for (let j = tekst.indexOf(co); j >= 0; j = tekst.indexOf(co, i)) {
+    wynik.push(...litery.slice(i, j), ...[...naCo].map((znak) => ({ znak, styl: litery[j].styl })));
+    i = j + co.length;
+  }
+  return [...wynik, ...litery.slice(i)];
+}
+
+/**
+ * Usuwa zaznaczony tekst z pliku (prawdziwe usunięcie, jednolite tło zostaje) i wpisuje nowy w to miejsce:
+ * tym samym krojem, rozmiarem i kolorem, na tej samej linii bazowej.
+ * Zwraca `nachodzi: true`, gdy nowy tekst jest tak długi, że zszedł na kolejne linie strony.
+ */
 export async function zamienFragment(
-  z: Zaznaczenie, nowyTekst: string, czcionka = czcionkaPodobna(), rozmiar = rozmiarPodobny(z),
+  z: Zaznaczenie, nowyTekst: string,
+  /** Krój i rozmiar wybrane ręcznie w oknie edycji; bez nich bierzemy styl fragmentu. */
+  czcionka?: string, rozmiar?: number,
   /** Ta sama zamiana w przepisywanej reszcie linii (polecenie „zamień X na Y” w całym dokumencie). */
   zamianaWOgonie?: [string, string],
 ): Promise<{ nachodzi: boolean }> {
   if (!z.prostokaty.length) throw new Error('Nie widzę zaznaczonego tekstu. Zaznacz go jeszcze raz.');
-  if ((z.dok !== undefined && z.dok !== aktywnyId()) || (z.wersja !== undefined && z.wersja !== wersja())) {
-    throw new Error('Dokument zmienił się od zaznaczenia. Zaznacz tekst jeszcze raz.');
-  }
+  const sprawdzAktualnosc = () => {
+    if ((z.dok !== undefined && z.dok !== aktywnyId()) || (z.wersja !== undefined && z.wersja !== wersja())) {
+      throw new Error('Dokument zmienił się od zaznaczenia. Zaznacz tekst jeszcze raz.');
+    }
+  };
+  sprawdzAktualnosc();
   const przegl = v();
   const sel = przegl.get('selection');
   const red = przegl.get('redaction');
   const ann = przegl.get('annotation');
+  const ileStarych = z.zakres.end.index - z.zakres.start.index;
+  const staryTekst = z.tekst;
+  let ogon = '';
+  let granica: number | null = null; // początek następnej kolumny tabeli
   // przywróć zaznaczenie (okno mogło je zdjąć)
   try { sel.select(z.zakres); } catch { /* zostaje bieżące */ }
   // za zaznaczeniem jest dalszy tekst w tej linii: przepisujemy go razem z nowym tekstem
-  // (ta sama czcionka i wielkość), więc linia „przesuwa się” jak w edytorze, zamiast nachodzić
+  // (w jego własnym stylu), więc linia „przesuwa się” jak w edytorze, zamiast nachodzić
   if (z.dalejWLinii && z.prostokaty.length === 1) {
     try {
       const reszta = String(await sel.readTextInRange({ start: z.zakres.end, end: { page: z.zakres.end.page, index: z.zakres.end.index + 500 } }));
-      const ogon = reszta.split(/[\r\n]/)[0];
-      if (ogon) {
-        sel.select({ start: z.zakres.start, end: { page: z.zakres.end.page, index: z.zakres.end.index + ogon.length } });
-        const prostokaty = [...sel.listRects(z.strona)] as Prostokat[];
+      let doKonca = reszta.split(/[\r\n]/)[0];
+      if (doKonca) {
+        const zaznaczDo = (ile: number) => {
+          sel.select({ start: z.zakres.start, end: { page: z.zakres.end.page, index: z.zakres.end.index + ile } });
+          return [...sel.listRects(z.strona)] as Prostokat[];
+        };
+        let prostokaty = zaznaczDo(doKonca.length);
+        // dalej w wierszu jest inna kolumna tabeli: przesuwamy tylko tekst z tej samej komórki
+        const tu = z.prostokaty[0];
+        const obok = prostokaty.filter((p) => p.x > tu.x + tu.width).sort((a, b) => a.x - b.x)[0];
+        if (prostokaty.length > 1 && obok) {
+          let [pasuje, zaDuzo] = [0, doKonca.length];
+          while (zaDuzo - pasuje > 1) {
+            const srodek = (pasuje + zaDuzo) >> 1;
+            if (zaznaczDo(srodek).length === 1) pasuje = srodek; else zaDuzo = srodek;
+          }
+          prostokaty = zaznaczDo(pasuje);
+          if (prostokaty.length === 1 && obok.x - (prostokaty[0].x + prostokaty[0].width) > tu.height * 0.6) {
+            granica = obok.x;
+            doKonca = doKonca.slice(0, pasuje);
+          } else prostokaty = [];
+        }
         if (prostokaty.length === 1) {
-          let ogonWidoczny = ogon.replace(/\u00ad/g, '-'); // miękki łącznik w PDF rysuje się jako „-”
-          const staryTekst = z.tekst;
-          z = { ...z, zakres: sel.getRange(), prostokaty, tekst: z.tekst + ogonWidoczny, dalejWLinii: false };
-          if (zamianaWOgonie) ogonWidoczny = ogonWidoczny.split(zamianaWOgonie[0]).join(zamianaWOgonie[1]);
-          // spacja między nowym tekstem a resztą linii nie może zniknąć („Piotr Kowalski”, nie „PiotrKowalski”)
-          const spacja = (/\s$/.test(staryTekst) || /\s$/.test(nowyTekst)) && !/^\s/.test(ogonWidoczny) ? ' ' : '';
-          nowyTekst = nowyTekst.trim() ? nowyTekst.replace(/\s+$/, '') + spacja + ogonWidoczny : ogonWidoczny.replace(/^\s+/, '');
+          ogon = doKonca.replace(/\u00ad/g, '-'); // miękki łącznik w PDF rysuje się jako „-”
+          z = { ...z, zakres: sel.getRange(), prostokaty, tekst: z.tekst + ogon, dalejWLinii: false };
         } else {
           sel.select(z.zakres);
         }
       }
     } catch { sel.select(z.zakres); }
   }
+
+  // styl czytamy, zanim stary tekst zniknie z pliku
+  const odczyt = await odczytajStyl(z.strona, z.zakres.start.index, z.zakres.end.index, z.tekst);
+  sprawdzAktualnosc();
+  const stylFragmentu = (odczyt && stylGlowny(odczyt.litery.slice(0, ileStarych)))
+    ?? { czcionka: czcionkaPodobna(), rozmiar: rozmiarPodobny(z), kolor: '#000000' };
+  const stylNowego: Styl = { ...stylFragmentu, ...(czcionka ? { czcionka, zrodlo: undefined } : {}), ...(rozmiar ? { rozmiar } : {}) };
+  let kawalki: Kawalek[] = [{ tekst: nowyTekst, styl: stylNowego }];
+  if (ogon) {
+    let litery: Litera[] = odczyt && odczyt.litery.length - ileStarych === ogon.length
+      ? odczyt.litery.slice(ileStarych).map((l, i) => ({ znak: ogon[i], styl: l.styl }))
+      : [...ogon].map((znak) => ({ znak, styl: stylFragmentu }));
+    if (zamianaWOgonie) litery = zamienWLiterach(litery, zamianaWOgonie);
+    const reszta = litery.map((l) => l.znak).join('');
+    // spacja między nowym tekstem a resztą linii nie może zniknąć („Piotr Kowalski”, nie „PiotrKowalski”)
+    const spacja = (/\s$/.test(staryTekst) || /\s$/.test(nowyTekst)) && !/^\s/.test(reszta) ? ' ' : '';
+    kawalki = nowyTekst.trim()
+      ? [{ tekst: nowyTekst.replace(/\s+$/, '') + spacja, styl: stylNowego }, ...naKawalki(litery)]
+      : naKawalki(litery);
+  }
+  kawalki = przytnij(scal(kawalki));
+
   const poprzednie = red.getSettings();
-  red.updateSettings({ overlay: { ...poprzednie.overlay, fill: null } });
   try {
     // obszar zawężony o ułamek punktu: sąsiednia litera albo kropka stykająca się z zaznaczeniem zostaje
     const refs: Wtyczka[] = [];
-    for (const p of z.prostokaty) {
+    const tla = await Promise.all(z.prostokaty.map((p) => kolorTla(z.strona, p)));
+    for (const [i, p] of z.prostokaty.entries()) {
+      // silnik wycina ze strony także tło pod tekstem: w kolorowej komórce wypełniamy miejsce jej kolorem
+      red.updateSettings({ overlay: { ...poprzednie.overlay, fill: tla[i] } });
       const w = Math.min(0.6, p.width / 4);
       const { mark } = await red.markArea(z.strona, { x: p.x + w, y: p.y + 1, width: Math.max(0.5, p.width - 2 * w), height: Math.max(0.5, p.height - 2) });
       refs.push(mark.ref);
@@ -187,27 +276,82 @@ export async function zamienFragment(
     red.updateSettings(poprzednie);
   }
   sel.clear?.();
-  const t = nowyTekst.trim();
   let nachodzi = false;
-  if (t) {
-    const pole = poleNaTekst(z, t, czcionka, rozmiar);
-    const rect = pole.rect;
-    rozmiar = pole.rozmiar;
+  if (kawalki.length) {
+    await Promise.all([...new Set(kawalki.map((k) => k.styl.czcionka))].map(przygotujPomiar));
+    if (odczyt) kawalki = dopasujZamienniki(kawalki, odczyt.litery);
+    const pole = poleNaTekst(z, kawalki, odczyt?.baza ?? null, granica);
     nachodzi = pole.nachodzi;
-    const { annotation } = await ann.create(z.strona, {
-      subtype: 'free-text', rect, contents: t, fontFamily: czcionka, fontSize: rozmiar, fontColor: '#000000',
-    });
+    const zmniejszone = kawalki.map((k) => ({ ...k, styl: { ...k.styl, rozmiar: Math.floor(k.styl.rozmiar * pole.skala * 100) / 100 } }));
+    const glowny = zmniejszone[0].styl;
+    const jeden = zmniejszone.length === 1 && z.prostokaty.length === 1 && !zmniejszone[0].tekst.includes('\n');
+    const { annotation } = await ann.create(z.strona, jeden
+      ? { subtype: 'free-text', rect: pole.rect, contents: zmniejszone[0].tekst, fontFamily: glowny.czcionka, fontSize: glowny.rozmiar, fontColor: glowny.kolor }
+      : {
+        subtype: 'free-text', rect: pole.rect,
+        richText: {
+          body: { family: glowny.czcionka, size: glowny.rozmiar, color: glowny.kolor, ...(pole.odstep ? { lineHeight: pole.odstep } : {}) },
+          paragraphs: [{
+            runs: zmniejszone.map((k, i) => (i === 0 ? { text: k.tekst }
+              : { text: k.tekst, style: { family: k.styl.czcionka, ...gruboscIPochylenie(k.styl.czcionka), size: k.styl.rozmiar, color: k.styl.kolor } })),
+          }],
+        },
+      });
     try { await ann.update(annotation.ref, { strokeWidth: 0 }); } catch { /* bez ramki i tak */ }
   }
   oznaczZmiane();
   return { nachodzi };
 }
 
+/** Jednolity kolor tła pod tekstem (`#rrggbb`); `null`, gdy tło jest białe albo niejednolite (zdjęcie, przejście). */
+async function kolorTla(strona: Wtyczka, p: Prostokat): Promise<string | null> {
+  try {
+    const obraz = await v().get('render').renderPage(strona, { scale: 2, rect: { x: p.x, y: p.y, width: p.width, height: p.height }, format: 'bmp' });
+    const b: Uint8Array = obraz.source.bytes;
+    const start = new DataView(b.buffer, b.byteOffset).getUint32(10, true);
+    const ile = new Map<number, number>();
+    let naj = 0, najIle = 0, razem = 0;
+    for (let i = start; i + 3 < b.length; i += 4) {
+      const kolor = (b[i] << 16) | (b[i + 1] << 8) | b[i + 2];
+      const n = (ile.get(kolor) ?? 0) + 1;
+      ile.set(kolor, n);
+      razem++;
+      if (n > najIle) { najIle = n; naj = kolor; }
+    }
+    if (najIle < razem * 0.3 || naj === 0xffffff) return null;
+    return `#${naj.toString(16).padStart(6, '0')}`;
+  } catch (e) {
+    console.warn('kolor tła', e);
+    return null;
+  }
+}
+
+/** Odstępy na początku pierwszego i na końcu ostatniego kawałka tylko przesuwałyby tekst. */
+function przytnij(kawalki: Kawalek[]): Kawalek[] {
+  const k = kawalki.map((x) => ({ ...x }));
+  while (k.length && !(k[0].tekst = k[0].tekst.replace(/^\s+/, ''))) k.shift();
+  while (k.length && !(k[k.length - 1].tekst = k[k.length - 1].tekst.replace(/\s+$/, ''))) k.pop();
+  return k;
+}
+
+/** Kawałek musi powiedzieć wprost, że nie jest pogrubiony: inaczej przejąłby pogrubienie po pierwszym. */
+function gruboscIPochylenie(czcionka: string): { weight: number; italic: boolean } {
+  const f = ((v().get('fonts').getFontList()?.fonts ?? []) as { name: string; weight: number; italic: boolean }[]).find((x) => x.name === czcionka);
+  return { weight: f?.weight ?? (/bold/i.test(czcionka) ? 700 : 400), italic: f?.italic ?? /ital/i.test(czcionka) };
+}
+
+/** Najczęstsza odległość między kolejnymi liniami zaznaczenia (punkty). */
+function odstepLinii(p: Prostokat[]): number | null {
+  const d = p.slice(1).map((r, i) => r.y - p[i].y).filter((x) => x > 1).sort((a, b) => a - b);
+  return d.length ? d[Math.floor(d.length / 2)] : null;
+}
+
 /**
- * Pole na nowy tekst: zaczyna się tam, gdzie stary; szerokość z pomiaru tekstu (nie ucinamy liter).
- * Gdy tekst nie mieści się do prawego marginesu strony, pole schodzi na kolejne linie.
+ * Pole na nowy tekst: zaczyna się tam, gdzie stary, na tej samej linii bazowej; szerokość z pomiaru
+ * tekstu (nie ucinamy liter). Gdy tekst nie mieści się do prawego marginesu strony, zmniejszamy go
+ * (najwyżej do 75%), a dłuższy schodzi na kolejne linie.
  */
-function poleNaTekst(z: Zaznaczenie, t: string, czcionka: string, rozmiar: number): { rect: Prostokat; rozmiar: number; nachodzi: boolean } {
+function poleNaTekst(z: Zaznaczenie, kawalki: Kawalek[], baza: number | null, granica: number | null): { rect: Prostokat; skala: number; odstep: number | null; nachodzi: boolean } {
   const o = obrys(z.prostokaty);
   const wysLinii = Math.min(...z.prostokaty.map((p) => p.height));
   const przegl = v();
@@ -218,48 +362,127 @@ function poleNaTekst(z: Zaznaczenie, t: string, czcionka: string, rozmiar: numbe
     szerStrony = przegl.documents.listPages(id)?.[i]?.size?.width ?? szerStrony;
   } catch { /* A4 */ }
   const margines = Math.max(20, Math.min(o.x, 72));
-  const dostepna = Math.max(o.width, szerStrony - o.x - margines);
-  const zapas = rozmiar * 0.6; // wewnętrzny odstęp pola tekstowego
-  const potrzebna = zmierz(t, czcionka, rozmiar) * 1.07 + zapas;
-  const linieTekstu = t.split('\n');
-  const linie = linieTekstu.reduce((n, l) => n + Math.max(1, Math.ceil((zmierz(l, czcionka, rozmiar) * 1.07 + zapas) / dostepna)), 0);
+  // dłuższa linia może wejść w kawałek marginesu: to mniej razi niż mniejsza czcionka
+  const dostepna = Math.max(o.width + 1, granica !== null ? granica - o.x - 5 : szerStrony - o.x - margines * 0.75);
+  const linieTekstu = naLinie(kawalki);
+  const poprawka = poprawkaPomiaru(z, kawalki);
+  const szerokosci = linieTekstu.map((l) => l.reduce((n, k) => n + zmierz(k.tekst, k.styl), 0) * poprawka);
+  const potrzebna = Math.max(...szerokosci) + 1;
   const linieMiejsca = z.prostokaty.length; // tyle linii zajmował stary tekst
-  if (z.dalejWLinii && linieMiejsca === 1 && linieTekstu.length === 1) {
-    // dalej w linii jest tekst, którego nie ruszamy: nowy musi zmieścić się w miejscu starego
-    const miejsce = o.width + zapas;
-    if (potrzebna <= miejsce * 1.03) return { rect: { x: o.x, y: o.y, width: miejsce * 1.03, height: o.height + 3 }, rozmiar, nachodzi: false };
-    if (miejsce / potrzebna >= 0.75) {
-      const mniejszy = Math.floor(rozmiar * (miejsce / potrzebna) * 2) / 2;
-      // mniejsza czcionka na tej samej linii bazowej co reszta zdania (pole jest wyrównane do góry)
-      return { rect: { x: o.x, y: o.y + (rozmiar - mniejszy) * 0.9, width: miejsce, height: o.height + 3 }, rozmiar: mniejszy, nachodzi: false };
-    }
-    const ileLinii = Math.ceil(potrzebna / dostepna) + 1; // +1: zawijanie po słowach bywa o linię dłuższe
-    return { rect: { x: o.x, y: o.y, width: Math.min(potrzebna, dostepna), height: ileLinii * wysLinii + 3 }, rozmiar, nachodzi: true };
+  const odstep = odstepLinii(z.prostokaty);
+
+  // linia bazowa nowego tekstu = linia bazowa starego (silnik stawia ją na wysokości górnej części czcionki)
+  const gora = (skala: number) => (baza === null
+    ? o.y + (1 - skala) * 0.9 * kawalki[0].styl.rozmiar
+    : o.y + baza - Math.max(...linieTekstu[0].map((k) => wznios(k.styl.czcionka) * k.styl.rozmiar)) * skala);
+  const wys = (linie: number, skala: number) =>
+    Math.max(o.height, linie * (odstep ?? 0), (linie - 1) * (odstep ?? wysLinii) + Math.max(...kawalki.map((k) => k.styl.rozmiar)) * skala * 1.35) + 3;
+
+  if (linieTekstu.length === 1 && linieMiejsca === 1) {
+    // za polem jest tekst, którego nie ruszamy: nowy musi zmieścić się w miejscu starego
+    const miejsce = z.dalejWLinii ? o.width + 1 : dostepna;
+    const skala = potrzebna <= miejsce ? 1 : miejsce / potrzebna;
+    if (skala >= 0.75) return { rect: { x: o.x, y: gora(skala), width: z.dalejWLinii ? miejsce : Math.min(dostepna, potrzebna * skala + 1), height: wys(1, skala) }, skala, odstep: null, nachodzi: false };
   }
-  // trochę za długi tekst: mniejsza czcionka (do 75%) zamiast wchodzenia na następną linię
-  if (linie > linieMiejsca && linieTekstu.length === 1 && linieMiejsca === 1 && dostepna / potrzebna >= 0.75) {
-    const mniejszy = Math.floor(rozmiar * (dostepna / potrzebna) * 2) / 2;
-    return { rect: { x: o.x, y: o.y + (rozmiar - mniejszy) * 0.9, width: dostepna, height: o.height + 3 }, rozmiar: mniejszy, nachodzi: false };
-  }
-  const szer = linie > 1 ? dostepna : Math.max(Math.min(potrzebna, dostepna), linieMiejsca > 1 ? o.width : 0);
+  // zawijanie po słowach bywa o linię dłuższe, niż wychodzi z samej szerokości: zapas, żeby nic nie ucięło
+  const szer = linieMiejsca > 1 ? Math.max(o.width + 1, Math.min(potrzebna, dostepna)) : Math.min(potrzebna, dostepna);
+  const linie = szerokosci.reduce((n, w) => n + (w <= szer ? 1 : Math.ceil((w * 1.03) / szer)), 0);
   return {
-    // przy zawijaniu po słowach może wyjść o linię więcej niż z samej szerokości: zapas, żeby nic nie ucięło
-    rect: { x: o.x, y: o.y, width: szer, height: Math.max(o.height, (linie > 1 ? linie + 1 : linie) * wysLinii) + 3 },
-    rozmiar,
-    nachodzi: linie > linieMiejsca,
+    rect: { x: o.x, y: gora(1), width: szer, height: wys(linie > linieTekstu.length ? linie + 1 : linie, 1) },
+    skala: 1, odstep, nachodzi: linie > linieMiejsca,
   };
+}
+
+/** Kawałki podzielone na linie po znaku nowej linii. */
+function naLinie(kawalki: Kawalek[]): Kawalek[][] {
+  const linie: Kawalek[][] = [[]];
+  for (const k of kawalki) {
+    k.tekst.split('\n').forEach((tekst, i) => {
+      if (i) linie.push([]);
+      linie[linie.length - 1].push({ tekst, styl: k.styl });
+    });
+  }
+  return linie;
+}
+
+const KROJE_CSS = { serif: '"Times New Roman", "Liberation Serif", serif', mono: '"Courier New", "Liberation Mono", monospace', sans: 'Arial, "Liberation Sans", sans-serif' };
+/**
+ * Gdy zamiast czcionki z PDF (np. Calibri) piszemy podobną (Arial), te same słowa miałyby inną szerokość
+ * i wyglądałyby na większe albo mniejsze od sąsiednich. Dobieramy wielkość zamiennika tak, żeby stare
+ * litery zajęły tyle samo miejsca co w dokumencie.
+ */
+function dopasujZamienniki(kawalki: Kawalek[], litery: Litera[]): Kawalek[] {
+  return kawalki.map((k) => {
+    const { czcionka, zrodlo, rozmiar } = k.styl;
+    if (!zrodlo || !dolaczona(czcionka)) return k;
+    const wzor = litery.filter((l) => l.szer !== undefined && l.znak.trim() && l.styl.zrodlo === zrodlo);
+    const wDokumencie = wzor.reduce((n, l) => n + l.szer! / l.styl.rozmiar, 0);
+    const naszeLitery = wzor.reduce((n, l) => n + zmierz(l.znak, { ...k.styl, rozmiar: 1 }), 0);
+    const skala = naszeLitery ? wDokumencie / naszeLitery : 1;
+    if (Math.abs(skala - 1) < 0.02) return k; // ten sam krój (Arial = Liberation Sans)
+    return { ...k, styl: { ...k.styl, rozmiar: rozmiar * Math.min(1.15, Math.max(0.8, skala)) } };
+  });
+}
+
+/** Część czcionki nad linią bazową w stosunku do rozmiaru: tak silnik ustawia pierwszą linię pola. */
+const WZNIOS = { sans: 0.905, serif: 0.891, mono: 0.833 };
+const wzniosy = new Map<string, number>();
+const wznios = (czcionka: string): number => wzniosy.get(czcionka) ?? WZNIOS[rodzaj(czcionka)];
+
+/** Wymiary czcionki potrzebne do ustawienia pola: wysokość nad linią bazową i sama czcionka do pomiaru szerokości. */
+async function przygotujPomiar(nazwa: string): Promise<void> {
+  try {
+    const f = v().get('fonts');
+    const skrot = f.getFontList()?.fonts.find((x: { name: string }) => x.name === nazwa)?.programs?.[0]?.displaySha256;
+    const ascent = skrot && (await f.readProgram(skrot)).ascent;
+    if (ascent > 0) wzniosy.set(nazwa, ascent / 1000);
+    else wzniosy.delete(nazwa);
+  } catch { wzniosy.delete(nazwa); }
+  await czcionkaDoPomiaru(nazwa);
+}
+
+const wczytane = new Map<string, Promise<void>>();
+/** Dołączone czcionki do dokładnego pomiaru szerokości (na telefonie nie ma Ariala, Timesa ani Calibri). */
+function czcionkaDoPomiaru(nazwa: string): Promise<void> {
+  if (!dolaczona(nazwa)) return Promise.resolve();
+  let w = wczytane.get(nazwa);
+  if (!w) {
+    // „liberation-sans-bold-italic” → LiberationSans-BoldItalic.ttf, „carlito” → Carlito-Regular.ttf
+    const czlony = nazwa.split('-').map((t) => t[0].toUpperCase() + t.slice(1));
+    const rodzina = czlony.splice(0, czlony[0] === 'Liberation' ? 2 : 1).join('');
+    const plik = `${rodzina}-${czlony.join('') || 'Regular'}.ttf`;
+    w = new FontFace(nazwa, `url(/czcionki/${plik})`).load()
+      .then((f) => { document.fonts.add(f); })
+      .catch((e) => { console.warn('czcionka do pomiaru', nazwa, e); wczytane.delete(nazwa); });
+    wczytane.set(nazwa, w);
+  }
+  return w;
 }
 
 let plotno: CanvasRenderingContext2D | null = null;
 /** Szerokość tekstu w punktach PDF (miara w pikselach przy wielkości = punktom daje te same jednostki). */
-function zmierz(t: string, czcionka: string, rozmiar: number): number {
+function zmierz(t: string, styl: Styl): number {
   plotno ??= document.createElement('canvas').getContext('2d');
-  if (!plotno) return t.length * rozmiar * 0.55;
-  const c = czcionka.toLowerCase();
-  const rodzina = /serif|times/.test(c) && !/sans/.test(c) ? '"Times New Roman", "Liberation Serif", serif'
-    : /mono|courier/.test(c) ? '"Courier New", "Liberation Mono", monospace' : 'Arial, "Liberation Sans", sans-serif';
-  plotno.font = `${/bold/.test(c) ? 'bold ' : ''}${rozmiar}px ${rodzina}`;
-  return plotno.measureText(t).width;
+  if (!plotno) return t.length * styl.rozmiar * 0.55;
+  const { czcionka } = styl;
+  const dokladna = dolaczona(czcionka);
+  const odmiana = dokladna ? '' : `${/ital|obliq/i.test(czcionka) ? 'italic ' : ''}${/bold/i.test(czcionka) ? 'bold ' : ''}`;
+  // mierzymy przy 100 px: przeglądarka zaokrągla szerokości małych liter
+  plotno.font = `${odmiana}100px ${dokladna ? `"${czcionka}", ` : ''}${KROJE_CSS[rodzaj(czcionka)]}`;
+  plotno.fontKerning = 'none';
+  return (plotno.measureText(t).width / 100) * styl.rozmiar * 1.005;
+}
+
+/**
+ * Czcionki z dokumentu nie mierzymy wprost, tylko podobną systemową. O ile się myli, mówi stary tekst:
+ * znamy jego prawdziwą szerokość na stronie.
+ */
+function poprawkaPomiaru(z: Zaznaczenie, kawalki: Kawalek[]): number {
+  const { styl } = kawalki[0];
+  if (kawalki.every((k) => dolaczona(k.styl.czcionka))) return 1;
+  const stary = z.tekst.trim();
+  const zmierzona = z.prostokaty.length === 1 && stary.length > 2 ? zmierz(stary, styl) : 0;
+  return 1.03 * (zmierzona ? Math.min(1.25, Math.max(0.8, z.prostokaty[0].width / zmierzona)) : 1.03);
 }
 
 export async function usunFragment(z: Zaznaczenie): Promise<void> {
@@ -275,14 +498,15 @@ function wyborCzcionki(wybrana: string): string {
   return czcionki().map((c) => `<option value="${escHtml(c.nazwa)}" ${c.nazwa === wybrana ? 'selected' : ''}>${escHtml(c.opis)}</option>`).join('');
 }
 
-export function oknoEdycji(z: Zaznaczenie): void {
-  const rozmiar = rozmiarPodobny(z);
+export async function oknoEdycji(z: Zaznaczenie): Promise<void> {
+  const styl = await stylZaznaczenia(z);
+  const rozmiar = Math.round(styl.rozmiar * 10) / 10;
   const o = otworzOkno('Edytuj tekst', `
     <label class="etykieta">Nowy tekst
       <textarea data-a="tekst" rows="4">${escHtml(z.tekst)}</textarea></label>
     <div class="wiersz">
-      <label class="etykieta">Czcionka <select data-a="czcionka">${wyborCzcionki(czcionkaPodobna())}</select></label>
-      <label class="etykieta">Wielkość <input data-a="rozmiar" type="number" min="5" max="72" step="0.5" value="${rozmiar}"></label>
+      <label class="etykieta">Czcionka <select data-a="czcionka">${wyborCzcionki(styl.czcionka)}</select></label>
+      <label class="etykieta">Wielkość <input data-a="rozmiar" type="number" min="1" max="400" step="0.1" value="${rozmiar}"></label>
     </div>
     <p class="info">Stary tekst zostanie naprawdę usunięty z pliku, a nowy wpisany w jego miejsce. Zmianę cofniesz strzałką „Cofnij” w pasku przeglądarki.</p>
     <div class="wiersz koniec">
@@ -297,7 +521,11 @@ export function oknoEdycji(z: Zaznaczenie): void {
     const btn = o.q<HTMLButtonElement>('zastosuj');
     btn.disabled = true;
     try {
-      const { nachodzi } = await zamienFragment(z, pole.value, o.q<HTMLSelectElement>('czcionka').value, Number(o.q<HTMLInputElement>('rozmiar').value) || rozmiar);
+      // pola bez zmian = styl fragmentu co do ułamka punktu; zmienione = wybór użytkownika
+      const wybrana = o.q<HTMLSelectElement>('czcionka').value;
+      const wpisany = Number(o.q<HTMLInputElement>('rozmiar').value) || rozmiar;
+      const { nachodzi } = await zamienFragment(z, pole.value,
+        wybrana === styl.czcionka ? undefined : wybrana, wpisany === rozmiar ? undefined : wpisany);
       o.zamknij();
       status(nachodzi ? 'Nowy tekst jest dłuższy niż miejsce i nachodzi na następną linię: skróć go albo przeciągnij pole tekstowe w wolne miejsce.' : pole.value.trim() ? 'Tekst zmieniony. Zapisz szkic albo pobierz PDF.' : 'Tekst usunięty.');
     } catch (e) {

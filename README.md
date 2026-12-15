@@ -4,7 +4,7 @@ Bezpłatna aplikacja **BudujemyAI**, dzięki której komunikujesz się ze swoim 
 
 Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogarniam.pl)** (wersja próbna 0.1.0: Windows i Android).
 
-> **Stan (12.12.2026):** wersja próbna 0.1.3 dla Windows i Androida opublikowana na [pdfogarniam.pl](https://pdfogarniam.pl). Działa: edycja tekstu, AI GO na zaznaczonym fragmencie, czat z dokumentem, tryb lokalny (model Gemma 4 E4B pobierany jednym przyciskiem albo Ollama) albo Claude, szkice, dyktowanie i druk 600/1200 dpi. Bez pobierania AI działa cała edycja. W przygotowaniu: konwersja dokumentów na PDF, Mac i iPhone. Repozytorium jest prywatne; w przyszłości zostanie otwarte na licencji Apache 2.0. Plan i postęp: [`docs/plan.md`](docs/plan.md).
+> **Stan (16.12.2026):** wersja próbna 0.1.4 dla Windows i Androida opublikowana na [pdfogarniam.pl](https://pdfogarniam.pl). Działa: edycja tekstu, AI GO na zaznaczonym fragmencie, czat z dokumentem, tryb lokalny (model Gemma 4 E4B pobierany jednym przyciskiem albo Ollama) albo Claude, szkice, dyktowanie i druk 600/1200 dpi. Bez pobierania AI działa cała edycja. W przygotowaniu: konwersja dokumentów na PDF, Mac i iPhone. Repozytorium jest prywatne; w przyszłości zostanie otwarte na licencji Apache 2.0. Plan i postęp: [`docs/plan.md`](docs/plan.md).
 
 ## Trzy tryby pracy
 
@@ -22,7 +22,7 @@ Do pobrania na komputery i telefony ze strony **[pdfogarniam.pl](https://pdfogar
 - **Poprawianie istniejącego tekstu** metodą „zakryj i wpisz” (stary fragment jest usuwany z pliku, nowy wpisany w to miejsce).
 - **Anonimizacja:** trwałe zaczernianie (także wzorce: PESEL, NIP, telefon, e-mail) i **OCR** skanów po polsku.
 - **Zamiana na PDF:** DOCX, XLSX, PPTX, Markdown; ODT przez LibreOffice; Dokumenty Google przez pobranie DOCX. Opcjonalnie „Popraw układ z AI”.
-- **Edycja tekstu ręcznie:** zaznacz tekst → „Edytuj tekst” albo „Usuń tekst”; „Dodaj tekst” w dowolnym miejscu strony. Czcionka z dokumentu albo klasyczna z polskimi znakami (Arial, Times, Courier — Liberation).
+- **Edycja tekstu ręcznie:** zaznacz tekst → „Edytuj tekst” albo „Usuń tekst”; „Dodaj tekst” w dowolnym miejscu strony. Nowy tekst bierze krój, pogrubienie, kursywę, rozmiar i kolor zaznaczonego fragmentu; gdy czcionki z pliku nie da się użyć (PDF zwykle ma tylko część jej liter), aplikacja bierze najbliższą z polskimi znakami (Arial, Times, Courier — Liberation; Calibri — Carlito).
 - **AI GO na zaznaczeniu:** zaznacz fragment → komentarz albo polecenie (pisane lub dyktowane) → „AI GO” → propozycja do poprawienia → „Zastosuj”.
 - **Czat z dokumentem** (ikona 💬): pytania, wyciąganie danych, podsumowania; model odpowiada tylko na podstawie pliku.
 - **Dwa tryby AI:** lokalnie (Gemma 4 E4B pobierana jednym przyciskiem w aplikacji — na komputerze przez llama.cpp, na Androidzie przez LiteRT-LM — albo Ollama na komputerze) albo Claude z wyborem modelu (tylko komputer, z informacją RODO). Polecenia dla całego dokumentu tylko z Claude: lista zmian do zatwierdzenia → „Wykonaj zmiany” → „Cofnij” w razie potrzeby.

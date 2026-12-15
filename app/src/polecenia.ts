@@ -185,9 +185,12 @@ async function jedna(o: Operacja, narzedzia: Narzedzia): Promise<string> {
         przegl.get('selection').select(zakresHitu(h));
         // prostokąty z zaznaczenia mają wysokość linii (jak przy ręcznej edycji), więc wielkość czcionki wychodzi ta sama
         const z = await przechwyc();
+        // przechwyc() dołącza kropkę albo przecinek z końca linii: muszą wrócić za nowym tekstem
+        const dolaczone = z ? Math.max(0, z.zakres.end.index - zakresHitu(h).end.index) : 0;
+        const koncowka = dolaczone && o.nowy_tekst ? z!.tekst.slice(-dolaczone) : '';
         const { nachodzi } = await zamienFragment(
           z ?? { tekst: o.fraza, strona: h.page, prostokaty: h.segments.map((s: any) => s.rect), zakres: zakresHitu(h) },
-          o.nowy_tekst, undefined, undefined, [o.fraza, o.nowy_tekst],
+          o.nowy_tekst.endsWith(koncowka) ? o.nowy_tekst : o.nowy_tekst + koncowka, undefined, undefined, [o.fraza, o.nowy_tekst],
         );
         ile++;
         if (nachodzi) zaDlugie++;

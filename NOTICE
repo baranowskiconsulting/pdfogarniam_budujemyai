@@ -21,4 +21,6 @@ Gemma 4 E4B models (Apache-2.0); see docs/modele.md.
 
 Fonts bundled in app/public/czcionki (Liberation Sans, Serif and Mono 2.1.5)
 are licensed under the SIL Open Font License 1.1
-(app/public/czcionki/LICENSE-Liberation-OFL.txt).
+(app/public/czcionki/LICENSE-Liberation-OFL.txt), and so is Carlito,
+Copyright 2013 The Carlito Project Authors
+(app/public/czcionki/LICENSE-Carlito-OFL.txt).

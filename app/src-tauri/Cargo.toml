@@ -1,6 +1,6 @@
 [package]
 name = "pdfogarniam"
-version = "0.1.3"
+version = "0.1.4"
 description = "pdfogarniam - edytor PDF z lokalnym AI"
 authors = ["Daniel Baranowski, BudujemyAI"]
 license = "Apache-2.0"

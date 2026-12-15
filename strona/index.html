@@ -78,12 +78,12 @@
       <div class="card">
         <div class="ik"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></div>
         <h3>Poprawiasz istniejący tekst</h3>
-        <p>Zaznacz słowo albo zdanie i wpisz nowe. Stary tekst znika z pliku naprawdę, nowy wchodzi czcionką z dokumentu, a reszta linii się przesuwa.</p>
+        <p>Zaznacz słowo albo zdanie i wpisz nowe. Stary tekst znika z pliku naprawdę, nowy dostaje ten sam styl (krój, pogrubienie, rozmiar i kolor), a reszta linii się przesuwa.</p>
       </div>
       <div class="card">
         <div class="ik"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M8 19h8"/></svg></div>
         <h3>Dopisujesz w dowolnym miejscu</h3>
-        <p>„Dodaj tekst” i klik na stronie. Do wyboru czcionki z pliku albo Arial, Times i Courier z polskimi literami.</p>
+        <p>„Dodaj tekst” i klik na stronie. Do wyboru czcionki z pliku albo Arial, Times, Courier i Calibri z polskimi literami.</p>
       </div>
       <div class="card">
         <div class="ik"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.2L19.5 9l-4 3.6 1.2 5.4L12 15.3 7.3 18l1.2-5.4-4-3.6 5.3-.8z"/></svg></div>
@@ -266,7 +266,7 @@
     <div class="faq">
       <details><summary>Czy to naprawdę bezpłatne?</summary><p>Tak. pdfogarniam jest bezpłatny, bez konta i bez reklam. To wersja próbna: działa, ale może mieć błędy, a kolejne wersje mogą się różnić.</p></details>
       <details><summary>Czy aplikacja zmienia mój oryginalny plik?</summary><p>Nie. Zmiany robisz w otwartym dokumencie, a „Pobierz PDF” zapisuje nowy plik (np. <code>umowa-zmieniony.pdf</code>). Możesz też zapisać szkic w aplikacji i dokończyć później.</p></details>
-      <details><summary>Jak działa poprawianie tekstu w PDF?</summary><p>Metodą „zakryj i wpisz”: stary fragment jest trwale usuwany z pliku, a nowy wpisany w to samo miejsce czcionką z dokumentu. Reszta linii przesuwa się razem z nim. Cały akapit się jeszcze nie przelewa — gdy nowy tekst nie mieści się do marginesu, aplikacja to zaznaczy.</p></details>
+      <details><summary>Jak działa poprawianie tekstu w PDF?</summary><p>Metodą „zakryj i wpisz”: stary fragment jest trwale usuwany z pliku, a nowy wpisany w to samo miejsce z tym samym pogrubieniem, rozmiarem i kolorem. Gdy czcionki z pliku nie da się użyć (PDF zwykle zawiera tylko część jej liter), aplikacja bierze najbliższą: Arial, Times, Courier albo Calibri. Reszta linii przesuwa się razem z nim. Cały akapit się jeszcze nie przelewa — gdy nowy tekst nie mieści się do marginesu, aplikacja to zaznaczy.</p></details>
       <details><summary>Czy AI może zrobić coś z dokumentem bez mojej zgody?</summary><p>Nie. AI GO pokazuje propozycję, którą zatwierdzasz. Polecenia dla całego dokumentu (tylko Claude) wyświetlają listę zmian, a zmiany usuwające coś z pliku są oznaczone. Numery PESEL, NIP i numery kont (IBAN, także polskie zapisane bez „PL”) wyszukuje kod aplikacji z kontrolą sum, a nie model. Po zaczernieniu zawsze sprawdź dokument.</p></details>
       <details><summary>Windows pokazuje „System Windows ochronił ten komputer”.</summary><p>To normalne przy programach bez płatnego certyfikatu podpisu, którego wymaga Microsoft. Kliknij „Więcej informacji”, potem „Uruchom mimo to” — instalacja przejdzie normalnie, a aplikacja będzie działać jak należy. <a href="#okno-windows">Zobacz zrzuty ekranu</a>. Sumę kontrolną SHA-256 instalatora znajdziesz w oknie pobierania.</p></details>
       <details><summary>Android nie chce zainstalować pliku.</summary><p>Zezwól przeglądarce na instalowanie aplikacji (Ustawienia → Aplikacje → przeglądarka → „Instalowanie nieznanych aplikacji”). Jeśli masz starszą wersję próbną pdfogarniam z innego źródła, najpierw ją odinstaluj.</p></details>
@@ -299,7 +299,7 @@
       <a href="mailto:ai@baranowski.consulting">Kontakt</a>
     </nav>
     <p>pdfogarniam · Copyright 2026 Daniel Baranowski, BudujemyAI · ul. Ludwika Zamenhofa 26/4, 58-105 Świdnica · NIP 8842837406</p>
-    <p>Zawiera m.in. EmbedPDF (Apache 2.0), czcionki Liberation (SIL OFL 1.1) i Tauri (Apache 2.0 / MIT). Modele AI pobierasz na licencjach ich autorów (Gemma 4 — Apache 2.0, Whisper — MIT).</p>
+    <p>Zawiera m.in. EmbedPDF (Apache 2.0), czcionki Liberation i Carlito (SIL OFL 1.1) i Tauri (Apache 2.0 / MIT). Modele AI pobierasz na licencjach ich autorów (Gemma 4 — Apache 2.0, Whisper — MIT).</p>
   </footer>
 </div>
 

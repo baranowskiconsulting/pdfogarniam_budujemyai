@@ -57,7 +57,8 @@ let szkicId: number | undefined; // otwarty dokument pochodzi ze szkicu: „Zapi
 /** Nazwa, folder i szkic każdego otwartego dokumentu (przeglądarka ma karty: zapis dotyczy aktywnej). */
 const plikiDokumentow = new Map<string, { nazwa: string; katalog?: string; szkicId?: number }>();
 
-/** Czcionki z polskimi znakami (Liberation, licencja SIL OFL): odpowiedniki Arial, Times New Roman i Courier.
+/** Czcionki z polskimi znakami (licencja SIL OFL), o tych samych szerokościach liter co oryginały:
+ *  Liberation = Arial, Times New Roman i Courier, Carlito = Calibri (domyślna w Wordzie).
  *  Standardowe czcionki PDF (Helvetica, Times, Courier) nie mają ą, ę, ż — tekst wychodził w kwadratach. */
 const czcionka = (plik: string) => new URL(`/czcionki/${plik}`, location.href).href;
 el.config = {
@@ -66,9 +67,18 @@ el.config = {
   fonts: [
     { key: 'liberation-sans', url: czcionka('LiberationSans-Regular.ttf'), label: 'Arial (Liberation Sans)' },
     { key: 'liberation-sans-bold', url: czcionka('LiberationSans-Bold.ttf'), weight: 700, label: 'Arial pogrubiony (Liberation Sans)' },
+    { key: 'liberation-sans-italic', url: czcionka('LiberationSans-Italic.ttf'), italic: true, label: 'Arial pochylony (Liberation Sans)' },
+    { key: 'liberation-sans-bold-italic', url: czcionka('LiberationSans-BoldItalic.ttf'), weight: 700, italic: true, label: 'Arial pogrubiony pochylony (Liberation Sans)' },
     { key: 'liberation-serif', url: czcionka('LiberationSerif-Regular.ttf'), label: 'Times New Roman (Liberation Serif)' },
     { key: 'liberation-serif-bold', url: czcionka('LiberationSerif-Bold.ttf'), weight: 700, label: 'Times pogrubiony (Liberation Serif)' },
+    { key: 'liberation-serif-italic', url: czcionka('LiberationSerif-Italic.ttf'), italic: true, label: 'Times pochylony (Liberation Serif)' },
+    { key: 'liberation-serif-bold-italic', url: czcionka('LiberationSerif-BoldItalic.ttf'), weight: 700, italic: true, label: 'Times pogrubiony pochylony (Liberation Serif)' },
     { key: 'liberation-mono', url: czcionka('LiberationMono-Regular.ttf'), label: 'Courier (Liberation Mono)' },
+    { key: 'liberation-mono-bold', url: czcionka('LiberationMono-Bold.ttf'), weight: 700, label: 'Courier pogrubiony (Liberation Mono)' },
+    { key: 'carlito', url: czcionka('Carlito-Regular.ttf'), label: 'Calibri (Carlito)' },
+    { key: 'carlito-bold', url: czcionka('Carlito-Bold.ttf'), weight: 700, label: 'Calibri pogrubiony (Carlito)' },
+    { key: 'carlito-italic', url: czcionka('Carlito-Italic.ttf'), italic: true, label: 'Calibri pochylony (Carlito)' },
+    { key: 'carlito-bold-italic', url: czcionka('Carlito-BoldItalic.ttf'), weight: 700, italic: true, label: 'Calibri pogrubiony pochylony (Carlito)' },
   ],
   // brakujące litery (np. „ż” w okrojonej czcionce z dokumentu) silnik weźmie z Liberation Sans
   engine: { fallbackFonts: [{ key: 'liberation-sans-zapas', url: czcionka('LiberationSans-Regular.ttf') }] },
