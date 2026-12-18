@@ -1,0 +1,31 @@
+# pdfogarniam
+
+> Darmowy edytor PDF z AI na Windows i Androida, po polsku. Poprawia istniejący tekst w PDF w tym samym stylu, dopisuje nowy, zaczernia dane, dodaje komentarze i drukuje. AI może działać w całości na komputerze albo telefonie (model Gemma 4 E4B pobierany w aplikacji), więc dokument nie opuszcza urządzenia. Bez konta, bez opłat i bez reklam.
+
+Strona: https://pdfogarniam.pl/
+Autor: Daniel Baranowski, BudujemyAI (https://danielbaranowski.pl/)
+Licencja: Apache 2.0, kod publiczny: https://github.com/baranowskiconsulting/pdfogarniam_budujemyai
+Stan: wersja próbna (aktualny numer: https://pdfogarniam.pl/pobierz/info.json)
+
+## Co potrafi
+
+- Poprawianie istniejącego tekstu: stary fragment jest naprawdę usuwany z pliku, nowy wpisany w to samo miejsce z tym samym krojem, pogrubieniem, rozmiarem i kolorem; reszta linii przesuwa się.
+- Dopisywanie tekstu w dowolnym miejscu strony, czcionki z pliku albo Arial, Times, Courier i Calibri z polskimi literami.
+- AI GO: zaznaczasz fragment i piszesz albo mówisz, co zmienić; AI proponuje tekst, Ty zatwierdzasz.
+- Czat z dokumentem: odpowiedzi tylko na podstawie treści PDF, z numerami stron.
+- Dyktowanie na urządzeniu (Whisper na komputerze, rozpoznawanie mowy Androida bez chmury).
+- Zaczernianie danych (prawdziwe usunięcie z pliku), komentarze, szkice, druk 600 i 1200 dpi.
+- Tryb z Claude (Anthropic) do wyboru, z ostrzeżeniem RODO przed wysłaniem dokumentu.
+
+## Wymagania
+
+- Windows 10 lub 11 (64-bit) albo Android 12 lub nowszy.
+- AI na urządzeniu jest opcjonalne: model ok. 4,6 GB na komputerze (najlepiej 16 GB RAM) i 3,7 GB na telefonie (ok. 8 GB RAM). Bez modelu działa cała edycja.
+
+## Linki
+
+- [Pobieranie i instalacja](https://pdfogarniam.pl/#instalacja)
+- [Najczęstsze pytania](https://pdfogarniam.pl/#pytania)
+- [Regulamin](https://pdfogarniam.pl/regulamin)
+- [Polityka prywatności](https://pdfogarniam.pl/polityka-prywatnosci)
+- [Kod źródłowy](https://github.com/baranowskiconsulting/pdfogarniam_budujemyai)

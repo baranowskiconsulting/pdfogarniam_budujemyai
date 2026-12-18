@@ -81,6 +81,15 @@ section { display: grid; gap: 28px; scroll-margin-top: 80px; }
 .menu a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 @media (max-width: 1080px) { .menu { gap: 12px; font-size: .88rem; } }
 .menu a:hover { color: var(--fg); }
+/* przycisk autora obok logo: mały „Autor:” nad nazwiskiem */
+.autor {
+  display: inline-flex; flex-direction: column; justify-content: center; min-height: 36px; padding: 3px 11px; line-height: 1.15;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); text-decoration: none; white-space: nowrap;
+}
+.autor small { font-size: .68rem; color: var(--muted); }
+.autor span { font-size: .82rem; font-weight: 600; }
+.autor:hover, .autor:focus-visible { border-color: var(--accent); }
+.menu .autor-w-menu { display: none; }
 .ikona-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .ikona-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="dark"] .ik-ksiezyc, :root:not([data-theme="dark"]) .ik-slonce { display: none; }
@@ -223,7 +232,6 @@ dialog.pobierz::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: b
   .funkcja.odwrotnie .funkcja-tekst { order: 0; }
   .grid-3, .kroki { grid-template-columns: 1fr; }
   .klawisze { grid-template-columns: 1fr; }
-  .menu { display: none; }
   .hero { padding-top: 28px; }
   .wrap { gap: 64px; }
 }
@@ -244,13 +252,13 @@ dialog.pobierz::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: b
 .bez-js { text-align: center; padding: 16px; }
 .klawisz > kbd { justify-self: start; }
 .cta { border: 1px solid #34332f; }
-@media (max-width: 860px) { .pasek-gora .btn-maly { margin-left: auto; } }
+@media (max-width: 960px) { .menu { display: none; } .pasek-gora .btn-maly { margin-left: auto; } }
 
-/* MENU NA TELEFONIE: przycisk ☰ rozwija te same linki co na komputerze */
+/* MENU NA TELEFONIE I WĄSKIM EKRANIE: przycisk ☰ rozwija te same linki co na komputerze */
 #btn-menu { display: none; }
 #btn-menu .ik-zamknij, #btn-menu[aria-expanded="true"] .ik-menu { display: none; }
 #btn-menu[aria-expanded="true"] .ik-zamknij { display: block; }
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .pasek-gora .w { position: relative; gap: 10px; }
   #btn-menu { display: grid; }
   .menu.otwarte {
@@ -263,7 +271,12 @@ dialog.pobierz::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: b
   .menu.otwarte a:hover, .menu.otwarte a:focus-visible { background: var(--accent-soft); }
 }
 /* telefon w poziomie: dwie kolumny, żeby wszystkie linki były widać bez przewijania */
-@media (max-width: 860px) and (max-height: 500px) { .menu.otwarte { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 960px) and (max-height: 500px) { .menu.otwarte { grid-template-columns: 1fr 1fr; } }
+/* strona główna na telefonie: obok logo nie ma miejsca, autor jest w menu ☰ (podstrony mają go nadal obok logo) */
+@media (max-width: 640px) {
+  .z-menu .autor { display: none; }
+  .menu.otwarte .autor-w-menu { display: block; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; margin-top: 4px; }
+}
 @media (max-width: 350px) { .logo span { display: none; } }
 
 /* ILUSTRACJA: okno widoczne na ekranie, niewidoczne w nagraniu */

@@ -44,6 +44,15 @@
           "value": "public, max-age=86400"
         }
       ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -53,6 +62,17 @@
         {
           "type": "host",
           "value": "www.pdfogarniam.pl"
+        }
+      ],
+      "destination": "https://pdfogarniam.pl/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "pdfogarniam-pl.vercel.app"
         }
       ],
       "destination": "https://pdfogarniam.pl/$1",

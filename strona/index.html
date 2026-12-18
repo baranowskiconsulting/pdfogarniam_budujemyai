@@ -3,24 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>pdfogarniam — edytor PDF z AI, które może działać w całości na Twoim urządzeniu</title>
-<meta name="description" content="Bezpłatna aplikacja na Windows i Androida: poprawiasz tekst w PDF, zaznaczasz fragment i mówisz AI, co zmienić, pytasz dokument o kwoty i terminy. AI może działać w całości na komputerze albo telefonie.">
-<meta property="og:title" content="pdfogarniam — edytor PDF z AI na Twoim urządzeniu">
-<meta property="og:description" content="Edytuj PDF-y i rozmawiaj z nimi. Lokalne AI na komputerze i telefonie, dyktowanie na urządzeniu, bez konta.">
+<title>pdfogarniam – darmowy edytor PDF z AI, także offline</title>
+<meta name="description" content="Darmowy edytor PDF na Windows i Androida: poprawisz tekst w PDF, dopiszesz nowy, zaczernisz dane i zapytasz dokument o kwoty. AI działa też bez internetu.">
+<meta property="og:title" content="pdfogarniam – darmowy edytor PDF z AI, także offline">
+<meta property="og:description" content="Edytuj PDF-y i rozmawiaj z nimi. Lokalne AI na komputerze i telefonie, dyktowanie na urządzeniu, bez konta i bez opłat.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pdfogarniam.pl/">
-<meta property="og:image" content="https://pdfogarniam.pl/img/komputer-ai-go.webp">
+<meta property="og:site_name" content="pdfogarniam">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://pdfogarniam.pl/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="pdfogarniam — darmowy edytor PDF z AI na Twoim urządzeniu">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://pdfogarniam.pl/">
 <link rel="icon" href="img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="styl.css">
 <script src="motyw.js"></script>
+<!-- seo:jsonld -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://pdfogarniam.pl/#strona",
+   "url": "https://pdfogarniam.pl/",
+   "name": "pdfogarniam",
+   "inLanguage": "pl-PL",
+   "publisher": {
+    "@id": "https://budujemyai.pl/#organizacja"
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://danielbaranowski.pl/#daniel",
+   "name": "Daniel Baranowski",
+   "url": "https://danielbaranowski.pl/"
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://budujemyai.pl/#organizacja",
+   "name": "BudujemyAI",
+   "url": "https://budujemyai.pl/",
+   "founder": {
+    "@id": "https://danielbaranowski.pl/#daniel"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://pdfogarniam.pl/#aplikacja",
+   "name": "pdfogarniam",
+   "description": "Darmowy edytor PDF na Windows i Androida: poprawianie i dopisywanie tekstu, zaczernianie danych, komentarze, druk, czat z dokumentem i AI GO na zaznaczonym fragmencie. AI może działać w całości na komputerze albo telefonie, bez wysyłania dokumentu.",
+   "url": "https://pdfogarniam.pl/",
+   "downloadUrl": "https://pdfogarniam.pl/#instalacja",
+   "applicationCategory": "BusinessApplication",
+   "applicationSubCategory": "Edytor PDF",
+   "operatingSystem": "Windows 10, Windows 11, Android 12+",
+   "inLanguage": "pl",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "PLN",
+    "availability": "https://schema.org/InStock"
+   },
+   "featureList": [
+    "Poprawianie istniejącego tekstu w PDF w tym samym stylu",
+    "Dopisywanie tekstu w dowolnym miejscu strony",
+    "AI GO: zmiana zaznaczonego fragmentu poleceniem",
+    "Czat z dokumentem z numerami stron",
+    "Dyktowanie na urządzeniu",
+    "Zaczernianie danych, komentarze i szkice",
+    "Druk 600 i 1200 dpi"
+   ],
+   "image": "https://pdfogarniam.pl/img/og.jpg",
+   "screenshot": [
+    "https://pdfogarniam.pl/img/komputer-ai-go.webp",
+    "https://pdfogarniam.pl/img/komputer-czat.webp",
+    "https://pdfogarniam.pl/img/telefon-zaznaczenie.webp"
+   ],
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "sameAs": [
+    "https://github.com/baranowskiconsulting/pdfogarniam_budujemyai"
+   ],
+   "author": {
+    "@id": "https://danielbaranowski.pl/#daniel"
+   },
+   "publisher": {
+    "@id": "https://budujemyai.pl/#organizacja"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://pdfogarniam.pl/#pytania",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Czy to naprawdę bezpłatne?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Tak. pdfogarniam jest bezpłatny, bez konta i bez reklam. To wersja próbna: działa, ale może mieć błędy, a kolejne wersje mogą się różnić."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Czy aplikacja zmienia mój oryginalny plik?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nie. Zmiany robisz w otwartym dokumencie, a „Pobierz PDF” zapisuje nowy plik (np. umowa-zmieniony.pdf). Możesz też zapisać szkic w aplikacji i dokończyć później."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Jak działa poprawianie tekstu w PDF?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Metodą „zakryj i wpisz”: stary fragment jest trwale usuwany z pliku, a nowy wpisany w to samo miejsce z tym samym pogrubieniem, rozmiarem i kolorem. Gdy czcionki z pliku nie da się użyć (PDF zwykle zawiera tylko część jej liter), aplikacja bierze najbliższą: Arial, Times, Courier albo Calibri. Reszta linii przesuwa się razem z nim. Cały akapit się jeszcze nie przelewa — gdy nowy tekst nie mieści się do marginesu, aplikacja to zaznaczy."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Czy AI może zrobić coś z dokumentem bez mojej zgody?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nie. AI GO pokazuje propozycję, którą zatwierdzasz. Polecenia dla całego dokumentu (tylko Claude) wyświetlają listę zmian, a zmiany usuwające coś z pliku są oznaczone. Numery PESEL, NIP i numery kont (IBAN, także polskie zapisane bez „PL”) wyszukuje kod aplikacji z kontrolą sum, a nie model. Po zaczernieniu zawsze sprawdź dokument."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Windows pokazuje „System Windows ochronił ten komputer”.",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "To normalne przy programach bez płatnego certyfikatu podpisu, którego wymaga Microsoft. Kliknij „Więcej informacji”, potem „Uruchom mimo to” — instalacja przejdzie normalnie, a aplikacja będzie działać jak należy. Zobacz zrzuty ekranu. Sumę kontrolną SHA-256 instalatora znajdziesz w oknie pobierania."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Android nie chce zainstalować pliku.",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Zezwól przeglądarce na instalowanie aplikacji (Ustawienia → Aplikacje → przeglądarka → „Instalowanie nieznanych aplikacji”). Jeśli masz starszą wersję próbną pdfogarniam z innego źródła, najpierw ją odinstaluj."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Czy muszę pobierać model AI?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nie. Edycja tekstu, dopisywanie, zaczernianie, komentarze, szkice, druk i „Pobierz PDF” działają bez AI. Model pobierasz dopiero, gdy zechcesz AI GO albo czatu z dokumentem: ⚙ AI → „Pobierz model”. Przed pobraniem aplikacja pokaże, ile GB zajmie i ile masz wolnego miejsca (komputer: ok. 4,6 GB, telefon: ok. 3,7 GB)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Jak wydrukować dokument?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Kliknij ikonę drukarki obok ikony miniatur stron (albo Ctrl+P). Wybierz strony i jakość: 600 dpi albo 1200 dpi. Na komputerze otworzy się okno drukowania Windows, a na telefonie drukowanie Androida, gdzie wybierzesz drukarkę albo „Zapisz jako PDF”. Dopisany tekst i komentarze drukują się tak, jak widać je na ekranie. Drukarka, która nie obsługuje 1200 dpi, wydrukuje w swojej najwyższej rozdzielczości."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Dyktowanie na komputerze nic nie wpisuje.",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Przy pierwszym użyciu 🎤 aplikacja pyta o dostęp do mikrofonu — okienko może schować się pod innymi oknami; kliknij „Zezwól”. W ⚙ AI → „Mikrofon” wybierz ten, do którego mówisz (np. mikrofon w kamerze): mikrofony wirtualne, np. NVIDIA Broadcast bez włączonego programu, dają ciszę. Podczas nagrywania pod polem ruszają się kreski poziomu — jeśli stoją, aplikacja nie słyszy głosu."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Czy mogę otwierać PDF-y dwuklikiem w pdfogarniam?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Tak: prawy przycisk na pliku PDF → Otwórz za pomocą → Wybierz inną aplikację → pdfogarniam → Zawsze. Instalator sam niczego nie przestawia."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Czy jest wersja na iPhone'a albo Maca?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Jeszcze nie — obie są w przygotowaniu. Na iPhonie możesz wysłać sobie link do tej strony i pobrać aplikację na komputerze."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Czy kod jest otwarty?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Tak. Kod jest publiczny na GitHubie, na licencji Apache 2.0."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Jak odinstalować?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows: Ustawienia → Aplikacje → pdfogarniam → Odinstaluj. Android: przytrzymaj ikonę → Odinstaluj. Twoje pliki PDF zostają nietknięte."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- /seo:jsonld -->
 </head>
 <body>
 
-<header class="pasek-gora">
+<header class="pasek-gora z-menu">
   <div class="w">
-    <a class="logo" href="#"><img src="img/ikona-256.png" alt=""> <span>pdf<b class="akcent">ogarniam</b></span> <small>BudujemyAI</small></a>
+    <a class="logo" href="#"><img src="img/ikona-256.png" width="256" height="256" alt=""> <span>pdf<b class="akcent">ogarniam</b></span> <small>BudujemyAI</small></a>
+    <a class="autor" href="https://danielbaranowski.pl/" target="_blank" rel="author noopener"><small>Autor:</small><span>Daniel Baranowski</span></a>
     <nav class="menu" id="menu">
       <a href="#co-potrafi">Co potrafi</a>
       <a href="#ai">AI</a>
@@ -28,6 +223,7 @@
       <a href="#prywatnosc">Prywatność</a>
       <a href="#pytania">Pytania</a>
       <a href="https://github.com/baranowskiconsulting/pdfogarniam_budujemyai" target="_blank" rel="noopener">RepoGithub</a>
+      <a class="autor-w-menu" href="https://danielbaranowski.pl/" target="_blank" rel="author noopener">Autor: Daniel Baranowski</a>
     </nav>
     <button class="btn btn-glowny btn-maly" data-pobierz>Pobierz</button>
     <button class="ikona-btn" id="btn-motyw" title="Jasny / ciemny motyw" aria-label="Przełącz jasny lub ciemny motyw">
@@ -280,7 +476,7 @@
       <details><summary>Dyktowanie na komputerze nic nie wpisuje.</summary><p>Przy pierwszym użyciu 🎤 aplikacja pyta o dostęp do mikrofonu — okienko może schować się pod innymi oknami; kliknij „Zezwól”. W ⚙ AI → „Mikrofon” wybierz ten, do którego mówisz (np. mikrofon w kamerze): mikrofony wirtualne, np. NVIDIA Broadcast bez włączonego programu, dają ciszę. Podczas nagrywania pod polem ruszają się kreski poziomu — jeśli stoją, aplikacja nie słyszy głosu.</p></details>
       <details><summary>Czy mogę otwierać PDF-y dwuklikiem w pdfogarniam?</summary><p>Tak: prawy przycisk na pliku PDF → Otwórz za pomocą → Wybierz inną aplikację → pdfogarniam → Zawsze. Instalator sam niczego nie przestawia.</p></details>
       <details><summary>Czy jest wersja na iPhone'a albo Maca?</summary><p>Jeszcze nie — obie są w przygotowaniu. Na iPhonie możesz wysłać sobie link do tej strony i pobrać aplikację na komputerze.</p></details>
-      <details><summary>Czy kod jest otwarty?</summary><p>Na razie nie. Planujemy udostępnić go na licencji Apache 2.0.</p></details>
+      <details><summary>Czy kod jest otwarty?</summary><p>Tak. Kod jest publiczny na <a href="https://github.com/baranowskiconsulting/pdfogarniam_budujemyai" target="_blank" rel="noopener">GitHubie</a>, na licencji Apache 2.0.</p></details>
       <details><summary>Jak odinstalować?</summary><p>Windows: Ustawienia → Aplikacje → pdfogarniam → Odinstaluj. Android: przytrzymaj ikonę → Odinstaluj. Twoje pliki PDF zostają nietknięte.</p></details>
     </div>
   </section>
