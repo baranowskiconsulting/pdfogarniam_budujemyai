@@ -78,7 +78,8 @@ section { display: grid; gap: 28px; scroll-margin-top: 80px; }
 .logo img { width: 30px; height: 30px; }
 .logo small { font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: .85rem; }
 .menu { display: flex; gap: 18px; margin-left: auto; font-size: .93rem; }
-.menu a { color: var(--muted); text-decoration: none; }
+.menu a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+@media (max-width: 1080px) { .menu { gap: 12px; font-size: .88rem; } }
 .menu a:hover { color: var(--fg); }
 .ikona-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .ikona-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
