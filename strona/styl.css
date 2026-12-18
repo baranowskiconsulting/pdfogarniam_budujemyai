@@ -246,6 +246,26 @@ dialog.pobierz::backdrop { background: rgba(10, 10, 14, .55); backdrop-filter: b
 .cta { border: 1px solid #34332f; }
 @media (max-width: 860px) { .pasek-gora .btn-maly { margin-left: auto; } }
 
+/* MENU NA TELEFONIE: przycisk ☰ rozwija te same linki co na komputerze */
+#btn-menu { display: none; }
+#btn-menu .ik-zamknij, #btn-menu[aria-expanded="true"] .ik-menu { display: none; }
+#btn-menu[aria-expanded="true"] .ik-zamknij { display: block; }
+@media (max-width: 860px) {
+  .pasek-gora .w { position: relative; gap: 10px; }
+  #btn-menu { display: grid; }
+  .menu.otwarte {
+    display: grid; position: absolute; top: calc(100% + 11px); right: 0; left: 0; margin: 0; gap: 0;
+    max-height: calc(100dvh - 80px); overflow: auto; font-size: 1rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px;
+    box-shadow: 0 14px 34px color-mix(in srgb, #000 28%, transparent);
+  }
+  .menu.otwarte a { padding: 12px 14px; border-radius: 8px; color: var(--fg); }
+  .menu.otwarte a:hover, .menu.otwarte a:focus-visible { background: var(--accent-soft); }
+}
+/* telefon w poziomie: dwie kolumny, żeby wszystkie linki były widać bez przewijania */
+@media (max-width: 860px) and (max-height: 500px) { .menu.otwarte { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 350px) { .logo span { display: none; } }
+
 /* ILUSTRACJA: okno widoczne na ekranie, niewidoczne w nagraniu */
 .nagranie-porownanie { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-width: 0; }
 .monitorek { display: grid; gap: 6px; min-width: 0; }

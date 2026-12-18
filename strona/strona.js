@@ -18,6 +18,23 @@
     });
   }
 
+  // ---------------------------------------------------------------- menu na telefonie
+  const btnMenu = $("#btn-menu");
+  const menu = $("#menu");
+  if (btnMenu && menu) {
+    const ustaw = (otwarte) => {
+      menu.classList.toggle("otwarte", otwarte);
+      btnMenu.setAttribute("aria-expanded", String(otwarte));
+      btnMenu.setAttribute("aria-label", otwarte ? "Zamknij menu" : "Otwórz menu");
+    };
+    btnMenu.addEventListener("click", (e) => { e.stopPropagation(); ustaw(!menu.classList.contains("otwarte")); });
+    menu.addEventListener("click", (e) => { if (e.target.closest("a")) ustaw(false); });
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target)) ustaw(false); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.classList.contains("otwarte")) { ustaw(false); btnMenu.focus(); }
+    });
+  }
+
   // ---------------------------------------------------------------- urządzenie
   const ua = navigator.userAgent;
   const apple = /iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
